@@ -96,6 +96,14 @@ class AuthServiceTest {
         verify(usuarioRepository, never()).findByNombreUsuario(anyString());
     }
 
+    @Test
+    void unNombreDeUsuarioMuyLargoTambienSeRechaza() {
+        when(usuarioRepository.findByNombreUsuario(anyString())).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> authService.login(new LoginRequest("a".repeat(40), CLAVE)))
+                .isInstanceOf(CredencialesInvalidasException.class);
+        verify(intentos).registrarFallido("a".repeat(40));
+    }
+
     private Usuario usuario(boolean activo) {
         Rol rol = new Rol();
         rol.setId(2);

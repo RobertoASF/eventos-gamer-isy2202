@@ -88,6 +88,54 @@ class ValidadorMultimediaTest {
         assertThatThrownBy(() -> validador.validar(new byte[0])).isInstanceOf(SolicitudInvalidaException.class);
     }
 
+    // Privacidad: las fotos de los celulares pueden traer la ubicacion de quien las tomo
+    @Test
+    void descartaLaUbicacionGuardadaEnLaFoto() throws IOException {
+        byte[] jpeg = imagen("jpeg", 20, 20);
+        byte[] datos = "Exif\0\0GPS -36.8270,-73.0498".getBytes(StandardCharsets.US_ASCII);
+        byte[] segmento = concatenar(new byte[] {(byte) 0xFF, (byte) 0xE1, 0, (byte) (datos.length + 2)}, datos);
+        byte[] conUbicacion = concatenar(concatenar(Arrays.copyOf(jpeg, 2), segmento),
+                Arrays.copyOfRange(jpeg, 2, jpeg.length));
+        assertThat(new String(conUbicacion, StandardCharsets.ISO_8859_1)).contains("-36.8270");
+
+        ArchivoValidado resultado = validador.validar(conUbicacion);
+
+        assertThat(new String(resultado.contenido(), StandardCharsets.ISO_8859_1)).doesNotContain("Exif", "-36.8270");
+    }
+
+    @Test
+    void aceptaJpegEnEscalaDeGrises() throws IOException {
+        ByteArrayOutputStream salida = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(16, 16, BufferedImage.TYPE_BYTE_GRAY), "jpeg", salida);
+        assertThat(validador.validar(salida.toByteArray()).tipoContenido()).isEqualTo("image/jpeg");
+    }
+
+    @Test
+    void rechazaFotosConDimensionesExcesivas() throws IOException {
+        byte[] ancha = imagen("png", ValidadorMultimedia.LADO_MAXIMO + 1, 1);
+        byte[] alta = imagen("png", 1, ValidadorMultimedia.LADO_MAXIMO + 1);
+        assertThatThrownBy(() -> validador.validar(ancha)).hasMessageContaining("6000 x 6000");
+        assertThatThrownBy(() -> validador.validar(alta)).hasMessageContaining("6000 x 6000");
+    }
+
+    @Test
+    void rechazaVideosMasGrandesQueElLimite() {
+        byte[] grande = Arrays.copyOf("\0\0\0\u0018ftypisom".getBytes(StandardCharsets.US_ASCII),
+                ValidadorMultimedia.MAXIMO_VIDEO + 1);
+        assertThatThrownBy(() -> validador.validar(grande)).hasMessageContaining("7 MB");
+        assertThat(validador.validar(Arrays.copyOf(grande, ValidadorMultimedia.MAXIMO_VIDEO)).tipo())
+                .isEqualTo(TipoMultimedia.VIDEO);
+    }
+
+    @Test
+    void rechazaMatroskaYArchivosMuyCortos() {
+        byte[] matroska = concatenar(new byte[] {0x1A, 0x45, (byte) 0xDF, (byte) 0xA3},
+                "xxxxmatroskaxxxx".getBytes(StandardCharsets.US_ASCII));
+        assertThatThrownBy(() -> validador.validar(matroska)).hasMessageContaining("Solo se aceptan");
+        assertThatThrownBy(() -> validador.validar(new byte[] {1, 2})).hasMessageContaining("Solo se aceptan");
+        assertThatThrownBy(() -> validador.validar(null)).hasMessageContaining("adjuntar");
+    }
+
     private byte[] imagen(String formato, int ancho, int alto) throws IOException {
         BufferedImage imagen = new BufferedImage(ancho, alto, BufferedImage.TYPE_INT_RGB);
         ByteArrayOutputStream salida = new ByteArrayOutputStream();

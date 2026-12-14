@@ -32,14 +32,14 @@ public class AuditoriaAccesos {
     }
 
     private String usuario(Authentication authentication) {
-        String nombre = authentication == null ? "-" : authentication.getName();
+        String nombre = authentication.getName();
         // Reemplaza saltos de linea y cualquier caracter de control que venga en el usuario escrito en el login
         String limpio = nombre.replaceAll("\\p{Cntrl}", "_");
         return limpio.length() > 30 ? limpio.substring(0, 30) + "..." : limpio;
     }
 
     private String ip(Authentication authentication) {
-        if (authentication != null && authentication.getDetails() instanceof WebAuthenticationDetails detalles) {
+        if (authentication.getDetails() instanceof WebAuthenticationDetails detalles) {
             return detalles.getRemoteAddress();
         }
         return "-";

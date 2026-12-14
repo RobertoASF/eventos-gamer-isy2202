@@ -30,7 +30,7 @@ public class OpinionController {
             RedirectAttributes redireccion) {
         if (errores.hasErrors()) {
             redireccion.addFlashAttribute("opinionForm", formulario);
-            redireccion.addFlashAttribute("alertaOpinion", primerError(errores));
+            redireccion.addFlashAttribute("alertaOpinion", errores.getFieldErrors().get(0).getDefaultMessage());
             return VOLVER;
         }
         try {
@@ -54,10 +54,5 @@ public class OpinionController {
             redireccion.addFlashAttribute("alertaOpinion", MensajesApi.de(ex));
         }
         return VOLVER;
-    }
-
-    private String primerError(BindingResult errores) {
-        return errores.getFieldErrors().isEmpty() ? "Revisa los datos del formulario."
-                : errores.getFieldErrors().get(0).getDefaultMessage();
     }
 }

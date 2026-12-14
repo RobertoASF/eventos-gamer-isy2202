@@ -68,6 +68,16 @@ server {
         return 301 /eventos/;
     }
 
+    # Ruta que pide la pauta de la semana 8: http://[IP]/recetas abre la pagina de inicio del sitio
+    location ~ ^/recetas/?$ {
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header Content-Security-Policy "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        return 301 /eventos/;
+    }
+
     # Subida de fotos y videos al detalle de un evento: hasta 9 MB (el sitio acepta 8 MB por peticion)
     location ~ ^/eventos/detalle/[0-9]+/multimedia$ {
         client_max_body_size 9m;

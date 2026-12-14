@@ -64,10 +64,12 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleHandlerMethodValidationException(HandlerMethodValidationException ex,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         Map<String, String> detalles = new LinkedHashMap<>();
-        ex.getParameterValidationResults().forEach(resultado -> resultado.getResolvableErrors().stream()
-                .findFirst()
-                .ifPresent(error -> detalles.putIfAbsent(resultado.getMethodParameter().getParameterName(),
-                        error.getDefaultMessage())));
+        ex.getParameterValidationResults().forEach(resultado -> resultado.getResolvableErrors().forEach(error -> {
+            // Los filtros de busqueda llegan juntos en un objeto: se informa el campo y no el nombre del objeto
+            String campo = error instanceof FieldError deCampo ? deCampo.getField()
+                    : resultado.getMethodParameter().getParameterName();
+            detalles.putIfAbsent(campo, error.getDefaultMessage());
+        }));
         ErrorResponse cuerpo = ErrorResponse.de(status, DATOS_INVALIDOS, ruta(request), detalles);
         return ResponseEntity.status(status).headers(headers).body(cuerpo);
     }

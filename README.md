@@ -131,7 +131,7 @@ sudo usermod -aG docker $USER
 ./desplegar-vm.sh 20.10.30.40
 ```
 
-El script levanta los contenedores y obtiene un certificado de Let's Encrypt que cubre la IP y el nombre `[IP].sslip.io` (sslip.io resuelve ese nombre a la misma IP). El sitio queda en `https://[IP]/eventos`, y `http://[IP]/eventos` redirige a HTTPS.
+El script levanta los contenedores y obtiene un certificado de Let's Encrypt que cubre la IP y el nombre `[IP].sslip.io` (sslip.io resuelve ese nombre a la misma IP). El sitio queda en `https://[IP]/eventos`, y `http://[IP]/eventos` redirige a HTTPS. La ruta `http://[IP]/recetas`, que pide la pauta de la semana 8, abre la misma página de inicio.
 
 Let's Encrypt entrega los certificados para IP con una validez de 6 días, por eso el script deja programado `renovar-certificado.sh` en cron, dos veces al día y cada vez que la máquina se enciende. Los contenedores también vuelven a levantarse solos al encender la VM.
 
@@ -190,12 +190,26 @@ Los reportes de cada ejecución quedan en `zap/reportes`:
 | `despues` | Verificación final |
 | `vm` | Sitio desplegado en AWS, escaneado desde fuera de la VM |
 
-## Pruebas
+## Pruebas y cobertura
+
+Se necesita JDK 21 o superior, Maven 3.9 y, para la prueba del script del navegador, Node 22. No hace falta Docker ni MySQL: las pruebas usan una base H2 en memoria (perfil `prueba`) que se borra al terminar.
 
 ```bash
-cd ms-usuarios
-mvn test
+mvn -f ms-usuarios/pom.xml clean verify
+mvn -f ms-eventos/pom.xml clean verify
+mvn -f web-eventos/pom.xml clean verify
+
+cd web-eventos
+node --test --experimental-test-coverage src/test/js/detalle.test.js
 ```
+
+Cada módulo deja su reporte de JaCoCo en `target/site/jacoco/index.html` y el resultado de las pruebas en `target/surefire-reports`.
+
+| Capa | Módulo | Pruebas | Líneas cubiertas | Ramas cubiertas |
+|---|---|---|---|---|
+| Frontend | web-eventos | 160 | 426 de 426 | 83 de 84 |
+| Backend | ms-usuarios | 72 | 162 de 162 | 39 de 39 |
+| Backend | ms-eventos | 187 | 449 de 451 | 143 de 146 |
 
 ## Estructura
 
