@@ -9,7 +9,7 @@ class ComentarioTest {
 
     @Test
     void conservaLosPermisosQueInformaLaApi() {
-        Comentario comentario = Json.leer("{\"id\":7,\"autor\":\"Íñigo Peña\",\"puntuacion\":4,\"texto\":\"Bien\","
+        Comentario comentario = Json.leer("{\"id\":7,\"autor\":\"José Muñoz\",\"puntuacion\":4,\"texto\":\"Bien\","
                 + "\"fecha\":\"2027-01-15T19:30:00\",\"editado\":false,\"propio\":false,\"puedeEliminar\":true}",
                 Comentario.class);
         assertThat(comentario.propio()).isFalse();

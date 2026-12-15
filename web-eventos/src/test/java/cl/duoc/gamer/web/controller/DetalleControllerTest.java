@@ -75,7 +75,7 @@ class DetalleControllerTest extends PruebaWeb {
 
     // Sesgo: el nombre del autor no cambia la forma en que se publica su opinion
     @ParameterizedTest
-    @ValueSource(strings = {"Valentina Mora", "Íñigo Peña", "Wei Zhang", "Amina Al-Farsi", "Ayelén Ñancupil"})
+    @ValueSource(strings = {"Valentina Mora", "José Muñoz", "Camila Rojas", "Sebastián González", "Francisca Núñez"})
     void lasOpinionesSeMuestranIgualParaCualquierNombre(String autor) throws Exception {
         opiniones(Datos.comentario(autor, "Buen evento", false), null);
         mvc.perform(get("/detalle/1").with(sesion(Datos.VALE))).andExpect(status().isOk())

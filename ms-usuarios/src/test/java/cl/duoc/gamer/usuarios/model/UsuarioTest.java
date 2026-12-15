@@ -12,11 +12,11 @@ class UsuarioTest extends PruebaApi {
 
     @Test
     void unaCuentaNuevaQuedaActivaYConservaLasTildes() {
-        Long id = guardar("ayelen", "Ayelén Ñancupil").getId();
+        Long id = guardar("francisca", "Francisca Núñez").getId();
         em.clear();
         Usuario leido = em.find(Usuario.class, id);
         assertThat(leido.isActivo()).isTrue();
-        assertThat(leido.getNombre()).isEqualTo("Ayelén Ñancupil");
+        assertThat(leido.getNombre()).isEqualTo("Francisca Núñez");
         assertThat(leido.getFechaCreacion()).isNotNull();
     }
 

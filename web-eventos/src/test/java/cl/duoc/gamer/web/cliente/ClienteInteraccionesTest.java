@@ -80,9 +80,9 @@ class ClienteInteraccionesTest {
     @Test
     void leeLasOpinionesConSuPromedio() {
         api.responder("GET", "/api/eventos/1/comentarios", 200,
-                "{\"promedio\":4.5,\"total\":2,\"comentarios\":[{\"id\":1,\"autor\":\"Íñigo Peña\",\"puntuacion\":5,"
+                "{\"promedio\":4.5,\"total\":2,\"comentarios\":[{\"id\":1,\"autor\":\"José Muñoz\",\"puntuacion\":5,"
                         + "\"editado\":false,\"propio\":false,\"puedeEliminar\":false}]}");
-        assertThat(cliente.opiniones(1L, "abc").comentarios().get(0).autor()).isEqualTo("Íñigo Peña");
+        assertThat(cliente.opiniones(1L, "abc").comentarios().get(0).autor()).isEqualTo("José Muñoz");
     }
 
     @Test

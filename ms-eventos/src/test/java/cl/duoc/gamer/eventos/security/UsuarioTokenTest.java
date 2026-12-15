@@ -18,7 +18,7 @@ class UsuarioTokenTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"Íñigo Peña,Íñigo Peña", "'  ',vale", ",vale"})
+    @CsvSource({"José Muñoz,José Muñoz", "'  ',vale", ",vale"})
     void sinNombreVisibleUsaElNombreDeUsuario(String nombre, String esperado) {
         assertThat(UsuarioToken.desde(jwt(7L, nombre, "USUARIO")).nombre()).isEqualTo(esperado);
     }

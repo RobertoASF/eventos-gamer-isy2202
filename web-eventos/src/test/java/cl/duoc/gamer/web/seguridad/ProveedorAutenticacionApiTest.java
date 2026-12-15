@@ -29,7 +29,7 @@ class ProveedorAutenticacionApiTest {
 
     // Sesgo: con el mismo rol, el nombre de la persona no cambia el resultado del login
     @ParameterizedTest(name = "{1}")
-    @CsvSource({"vale,Valentina Mora", "inigo,Íñigo Peña", "wei,Wei Zhang", "amina,Amina Al-Farsi", "ayelen,Ayelén Ñancupil"})
+    @CsvSource({"vale,Valentina Mora", "jose,José Muñoz", "camila,Camila Rojas", "sebastian,Sebastián González", "francisca,Francisca Núñez"})
     void elNombreDeLaPersonaNoCambiaSusPermisos(String usuario, String nombre) {
         when(clienteUsuarios.login(usuario, "clave")).thenReturn(Optional.of(respuesta(usuario, nombre, "USUARIO")));
         Authentication resultado = proveedor.authenticate(

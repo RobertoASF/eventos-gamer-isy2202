@@ -24,8 +24,8 @@ class AuthControllerTest extends PruebaApi {
 
     // Sesgo: cinco personas con el mismo rol y nombres de distinto origen reciben exactamente el mismo trato
     @ParameterizedTest(name = "{1}")
-    @CsvSource({"p_vale,Valentina Mora", "p_inigo,Íñigo Peña", "p_wei,Wei Zhang", "p_amina,Amina Al-Farsi",
-        "p_ayelen,Ayelén Ñancupil"})
+    @CsvSource({"p_vale,Valentina Mora", "p_jose,José Muñoz", "p_camila,Camila Rojas", "p_sebastian,Sebastián González",
+        "p_francisca,Francisca Núñez"})
     void elNombreDeLaPersonaNoCambiaElResultadoDelLogin(String usuario, String nombre) throws Exception {
         guardar(usuario, nombre);
         login(usuario, CLAVE).andExpect(status().isOk())

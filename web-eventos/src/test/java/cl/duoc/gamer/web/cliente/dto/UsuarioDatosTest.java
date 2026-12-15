@@ -8,8 +8,8 @@ class UsuarioDatosTest {
 
     @Test
     void conservaLasTildesDelNombre() {
-        UsuarioDatos usuario = Json.leer("{\"id\":9,\"nombreUsuario\":\"ayelen\",\"nombre\":\"Ayelén Ñancupil\","
+        UsuarioDatos usuario = Json.leer("{\"id\":9,\"nombreUsuario\":\"francisca\",\"nombre\":\"Francisca Núñez\","
                 + "\"email\":\"a@b.cl\",\"rol\":\"USUARIO\"}", UsuarioDatos.class);
-        assertThat(usuario).isEqualTo(new UsuarioDatos(9L, "ayelen", "Ayelén Ñancupil", "a@b.cl", "USUARIO"));
+        assertThat(usuario).isEqualTo(new UsuarioDatos(9L, "francisca", "Francisca Núñez", "a@b.cl", "USUARIO"));
     }
 }

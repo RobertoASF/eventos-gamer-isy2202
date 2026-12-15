@@ -11,10 +11,10 @@ class UsuarioResponseTest {
 
     @Test
     void copiaLosDatosPublicosDelUsuario() {
-        Usuario usuario = Datos.usuario("ayelen", "Ayelén Ñancupil", "hash", Datos.rol(1, "ADMIN"));
+        Usuario usuario = Datos.usuario("francisca", "Francisca Núñez", "hash", Datos.rol(1, "ADMIN"));
         usuario.setId(9L);
         assertThat(UsuarioResponse.desde(usuario))
-                .isEqualTo(new UsuarioResponse(9L, "ayelen", "Ayelén Ñancupil", "ayelen@eventosgamer.cl", "ADMIN"));
+                .isEqualTo(new UsuarioResponse(9L, "francisca", "Francisca Núñez", "francisca@eventosgamer.cl", "ADMIN"));
     }
 
     @Test

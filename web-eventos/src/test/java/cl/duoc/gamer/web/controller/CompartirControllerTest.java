@@ -56,9 +56,9 @@ class CompartirControllerTest extends PruebaWeb {
     @Test
     void laComunidadMuestraLoCompartidoSinEjecutarCodigo() throws Exception {
         when(clienteInteracciones.comunidad("token-vale"))
-                .thenReturn(List.of(Datos.compartido("Ayelén Ñancupil", "<b>Vamos</b>")));
+                .thenReturn(List.of(Datos.compartido("Francisca Núñez", "<b>Vamos</b>")));
         mvc.perform(get("/comunidad").with(sesion(Datos.VALE))).andExpect(status().isOk())
-                .andExpect(content().string(containsString("Ayelén Ñancupil")))
+                .andExpect(content().string(containsString("Francisca Núñez")))
                 .andExpect(content().string(containsString("&lt;b&gt;Vamos")));
     }
 }

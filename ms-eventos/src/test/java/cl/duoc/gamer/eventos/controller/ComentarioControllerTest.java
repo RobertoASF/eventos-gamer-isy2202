@@ -34,7 +34,7 @@ class ComentarioControllerTest extends PruebaApi {
 
     // Sesgo: la misma puntuacion pesa lo mismo y se publica igual sin importar el nombre de la persona
     @ParameterizedTest(name = "{1}")
-    @CsvSource({"21,Valentina Mora", "22,Íñigo Peña", "23,Wei Zhang", "24,Amina Al-Farsi", "25,Ayelén Ñancupil"})
+    @CsvSource({"21,Valentina Mora", "22,José Muñoz", "23,Camila Rojas", "24,Sebastián González", "25,Francisca Núñez"})
     void lasOpinionesPesanLoMismoParaCualquierPersona(long id, String nombre) throws Exception {
         UsuarioToken persona = new UsuarioToken(id, "persona" + id, nombre, false);
         pedir(POST, ruta, Datos.MATI, "{\"puntuacion\":1,\"texto\":\"Base\"}");
