@@ -3,6 +3,7 @@ package cl.duoc.gamer.web.config;
 import cl.duoc.gamer.web.cliente.ClienteUsuarios;
 import cl.duoc.gamer.web.seguridad.CierreSesionApi;
 import cl.duoc.gamer.web.seguridad.RenovacionTokenFilter;
+import cl.duoc.gamer.web.seguridad.RenovadorTokens;
 import java.util.Map;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,20 +34,22 @@ public class SeguridadConfig {
     // ProveedorAutenticacionApi es el unico AuthenticationProvider del contexto, asi que Spring Security
     // lo registra solo. Si ademas se agrega aqui, un login fallido se intenta dos veces (cadena local y global)
     @Bean
-    public SecurityFilterChain filtroSeguridad(HttpSecurity http, ClienteUsuarios clienteUsuarios) throws Exception {
+    public SecurityFilterChain filtroSeguridad(HttpSecurity http, ClienteUsuarios clienteUsuarios,
+            RenovadorTokens renovador) throws Exception {
         http
                 .authorizeHttpRequests(rutas -> rutas
                         // Paginas publicas del caso: inicio y busqueda. El detalle de un evento, las fotos y videos,
                         // las opiniones, compartir y la pagina Comunidad piden sesion (anyRequest)
-                        .requestMatchers("/", "/inicio", "/buscar", "/login", "/error").permitAll()
-                        .requestMatchers("/css/**", "/img/**", "/js/**", "/favicon.svg").permitAll()
+                        .requestMatchers("/", "/inicio", "/buscar", "/login", "/registro", "/registro/empresa", "/error").permitAll()
+                        .requestMatchers("/css/**", "/fuentes/**", "/img/**", "/js/**", "/favicon.svg").permitAll()
+                        .requestMatchers("/empresa", "/empresa/**").hasRole("EMPRESA")
                         .anyRequest().authenticated())
                 .formLogin(login -> login
                         .loginPage("/login")
                         .defaultSuccessUrl("/", false)
                         .failureHandler(manejadorLoginFallido())
                         .permitAll())
-                .addFilterBefore(new RenovacionTokenFilter(clienteUsuarios), AuthorizationFilter.class)
+                .addFilterBefore(new RenovacionTokenFilter(renovador), AuthorizationFilter.class)
                 .logout(logout -> logout
                         .addLogoutHandler(new CierreSesionApi(clienteUsuarios))
                         .logoutSuccessUrl("/login?salir")

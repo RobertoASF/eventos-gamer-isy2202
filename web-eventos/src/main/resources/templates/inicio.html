@@ -15,14 +15,24 @@
             </p>
             <div class="portada__acciones">
                 <a class="boton" th:href="@{/buscar}">Buscar eventos</a>
-                <a sec:authorize="!isAuthenticated()" class="boton boton--borde" th:href="@{/login}">Iniciar sesión</a>
+                <a sec:authorize="!isAuthenticated()" class="boton boton--borde" th:href="@{/registro}">Crear cuenta</a>
+                <a sec:authorize="isAuthenticated()" class="boton boton--borde" th:href="@{/publicar}">Publicar un evento</a>
             </div>
+        </div>
+    </section>
+
+    <section class="contenedor seccion" th:unless="${destacados == null or destacados.isEmpty()}">
+        <h2 class="seccion__titulo">Eventos destacados</h2>
+        <div class="grilla grilla--cuatro">
+            <th:block th:each="evento : ${destacados}">
+                <article th:replace="~{fragmentos :: tarjeta(${evento})}"></article>
+            </th:block>
         </div>
     </section>
 
     <section class="contenedor seccion">
         <div class="seccion__cabecera">
-            <h2 class="seccion__titulo">Recién publicados</h2>
+            <h2 class="seccion__titulo">Próximos eventos recién publicados</h2>
             <a class="enlace" th:href="@{/buscar}">Ver todos los eventos</a>
         </div>
         <div class="grilla" th:unless="${recientes.isEmpty()}">
@@ -33,20 +43,7 @@
         <p class="vacio" th:if="${recientes.isEmpty()}">Todavía no hay eventos próximos publicados.</p>
     </section>
 
-    <section class="contenedor seccion">
-        <h2 class="seccion__titulo">Auspiciadores</h2>
-        <div class="banners">
-            <article class="banner" th:each="banner : ${banners}">
-                <img th:src="@{'/' + ${banner.imagen}}" th:alt="|Publicidad de ${banner.marca}|" width="600" height="220"
-                     loading="lazy">
-                <div class="banner__texto">
-                    <span class="banner__marca" th:text="${banner.marca}">Marca</span>
-                    <strong th:text="${banner.titulo}">Título</strong>
-                    <p th:text="${banner.mensaje}">Mensaje</p>
-                </div>
-            </article>
-        </div>
-    </section>
+    <section th:replace="~{fragmentos :: publicidad(${banners})}"></section>
 
     <section class="contenedor seccion">
         <h2 class="seccion__titulo">Los más populares</h2>

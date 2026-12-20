@@ -1,0 +1,5 @@
+Fuentes usadas por el sitio, publicadas con licencia SIL Open Font License 1.1 (https://openfontlicense.org):
+
+- Bricolage Grotesque: https://github.com/ateliertriay/bricolage
+- DM Sans: https://github.com/googlefonts/dm-fonts
+- JetBrains Mono: https://github.com/JetBrains/JetBrainsMono

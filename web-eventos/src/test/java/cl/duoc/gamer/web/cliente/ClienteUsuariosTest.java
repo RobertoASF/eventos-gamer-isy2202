@@ -3,6 +3,8 @@ package cl.duoc.gamer.web.cliente;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import cl.duoc.gamer.web.modelo.PerfilForm;
+import cl.duoc.gamer.web.modelo.RegistroForm;
 import cl.duoc.gamer.web.soporte.ServidorApiFalso;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -81,6 +83,32 @@ class ClienteUsuariosTest {
         csrf(cuerpo, "XSRF-TOKEN=t-123");
         assertThatThrownBy(() -> cliente.login("vale", "clave")).isInstanceOf(RestClientException.class);
         assertThat(api.ultima().metodo()).isEqualTo("GET");
+    }
+
+    @Test
+    void registraUsuariosYEmpresasConElTokenCsrf() {
+        RegistroForm datos = new RegistroForm();
+        datos.setNombreUsuario("nueva");
+        api.responder("POST", "/api/registro/usuarios", 201, "{}").responder("POST", "/api/registro/empresas", 201, "{}");
+        cliente.registrar(datos, false);
+        assertThat(api.ultima().uri()).isEqualTo("/api/registro/usuarios");
+        assertThat(api.ultima().cabeceras()).containsEntry("x-xsrf-token", "t-123");
+        cliente.registrar(datos, true);
+        assertThat(api.ultima().uri()).isEqualTo("/api/registro/empresas");
+        assertThat(api.ultima().cuerpo()).contains("\"nombreUsuario\":\"nueva\"");
+    }
+
+    @Test
+    void leeYGuardaElPerfilConElTokenDelUsuario() {
+        api.responder("GET", "/api/usuarios/perfil", 200, "{\"id\":2,\"nombreUsuario\":\"vale\",\"avatar\":\"avatar-3\","
+                + "\"juegos\":[1,4],\"notificarEventos\":true,\"notificarComunidad\":false}")
+                .responder("PUT", "/api/usuarios/perfil", 200, "{}");
+        PerfilForm datos = PerfilForm.desde(cliente.perfil("abc"));
+        assertThat(datos.getJuegos()).containsExactly(1L, 4L);
+        cliente.actualizarPerfil("abc", datos);
+        assertThat(api.ultima().metodo()).isEqualTo("PUT");
+        assertThat(api.ultima().cabeceras()).containsEntry("authorization", "Bearer abc");
+        assertThat(api.ultima().cuerpo()).contains("\"avatar\":\"avatar-3\"");
     }
 
     @Test

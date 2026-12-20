@@ -4,6 +4,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import cl.duoc.gamer.web.cliente.ClienteEventos;
 import cl.duoc.gamer.web.cliente.ClienteInteracciones;
+import cl.duoc.gamer.web.cliente.ClientePublicaciones;
 import cl.duoc.gamer.web.cliente.ClienteUsuarios;
 import cl.duoc.gamer.web.seguridad.UsuarioSesion;
 import java.util.List;
@@ -28,6 +29,8 @@ public abstract class PruebaWeb {
     protected ClienteEventos clienteEventos;
     @MockitoBean
     protected ClienteInteracciones clienteInteracciones;
+    @MockitoBean
+    protected ClientePublicaciones clientePublicaciones;
     @MockitoBean
     protected ClienteUsuarios clienteUsuarios;
 

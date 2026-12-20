@@ -23,6 +23,7 @@ public class BusquedaController {
     public String buscar(@Valid @ModelAttribute("filtro") FiltroBusqueda filtro, BindingResult errores,
             @RequestParam(defaultValue = "0") int pagina, Model model) {
         model.addAttribute("opciones", clienteEventos.filtros());
+        model.addAttribute("banners", clienteEventos.banners("BUSQUEDA"));
         if (!errores.hasErrors()) {
             int paginaValida = Math.clamp(pagina, 0, PAGINA_MAXIMA);
             model.addAttribute("resultado", clienteEventos.buscar(filtro, paginaValida));

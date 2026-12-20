@@ -2,6 +2,9 @@ package cl.duoc.gamer.web.cliente;
 
 import cl.duoc.gamer.web.cliente.dto.LoginRespuesta;
 import cl.duoc.gamer.web.cliente.dto.LoginSolicitud;
+import cl.duoc.gamer.web.cliente.dto.Perfil;
+import cl.duoc.gamer.web.modelo.PerfilForm;
+import cl.duoc.gamer.web.modelo.RegistroForm;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +19,8 @@ import org.springframework.web.client.RestClientException;
 
 @Component
 public class ClienteUsuarios {
+
+    private static final String RUTA_PERFIL = "/api/usuarios/perfil";
 
     private final RestClient restClient;
 
@@ -54,6 +59,31 @@ public class ClienteUsuarios {
     public void salir(String tokenRenovacion) {
         publicar("/api/auth/salir")
                 .body(Map.of("tokenRenovacion", tokenRenovacion))
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    public void registrar(RegistroForm datos, boolean empresa) {
+        publicar(empresa ? "/api/registro/empresas" : "/api/registro/usuarios")
+                .body(datos)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    public Perfil perfil(String token) {
+        return restClient.get()
+                .uri(RUTA_PERFIL)
+                .headers(cabeceras -> cabeceras.setBearerAuth(token))
+                .retrieve()
+                .body(Perfil.class);
+    }
+
+    public void actualizarPerfil(String token, PerfilForm datos) {
+        restClient.put()
+                .uri(RUTA_PERFIL)
+                .headers(cabeceras -> cabeceras.setBearerAuth(token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(datos)
                 .retrieve()
                 .toBodilessEntity();
     }

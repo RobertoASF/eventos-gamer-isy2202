@@ -7,6 +7,7 @@ import cl.duoc.gamer.web.cliente.dto.Filtros;
 import cl.duoc.gamer.web.cliente.dto.Pagina;
 import cl.duoc.gamer.web.modelo.FiltroBusqueda;
 import java.net.URI;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,22 @@ public class ClienteEventos {
                 .body(new ParameterizedTypeReference<>() { });
     }
 
+    public List<EventoResumen> destacados() {
+        return restClient.get()
+                .uri("/api/eventos/destacados?limite={limite}", 4)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+
+    // Para que una empresa elija en que eventos estara presente
+    public List<EventoResumen> proximos() {
+        Pagina<EventoResumen> pagina = restClient.get()
+                .uri("/api/eventos/buscar?desde={hoy}&tamano={tamano}", LocalDate.now(), 24)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+        return pagina == null ? List.of() : pagina.contenido();
+    }
+
     public List<EventoResumen> populares() {
         return restClient.get()
                 .uri("/api/eventos/populares?limite={limite}", 4)
@@ -42,9 +59,9 @@ public class ClienteEventos {
                 .body(new ParameterizedTypeReference<>() { });
     }
 
-    public List<Banner> banners() {
+    public List<Banner> banners(String seccion) {
         return restClient.get()
-                .uri("/api/banners")
+                .uri("/api/banners?seccion={seccion}", seccion)
                 .retrieve()
                 .body(new ParameterizedTypeReference<>() { });
     }

@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="|${titulo} · Eventos Gamer|">Eventos Gamer</title>
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
+    <script th:src="@{/js/sitio.js}" defer></script>
 </head>
 <body>
 
@@ -19,12 +21,15 @@
             <a class="menu__enlace" th:href="@{/}" th:classappend="${activo == 'inicio'} ? 'menu__enlace--activo'">Inicio</a>
             <a class="menu__enlace" th:href="@{/buscar}" th:classappend="${activo == 'buscar'} ? 'menu__enlace--activo'">Buscar eventos</a>
             <a sec:authorize="isAuthenticated()" class="menu__enlace" th:href="@{/comunidad}" th:classappend="${activo == 'comunidad'} ? 'menu__enlace--activo'">Comunidad</a>
+            <a sec:authorize="isAuthenticated()" class="menu__enlace" th:href="@{/mis-eventos}" th:classappend="${activo == 'publicar'} ? 'menu__enlace--activo'">Mis eventos</a>
+            <a sec:authorize="hasRole('EMPRESA')" class="menu__enlace" th:href="@{/empresa}" th:classappend="${activo == 'empresa'} ? 'menu__enlace--activo'">Mi empresa</a>
+            <a sec:authorize="!isAuthenticated()" class="menu__enlace" th:href="@{/registro}" th:classappend="${activo == 'registro'} ? 'menu__enlace--activo'">Crear cuenta</a>
             <a sec:authorize="!isAuthenticated()" class="boton boton--chico" th:href="@{/login}">Iniciar sesión</a>
             <div sec:authorize="isAuthenticated()" class="sesion">
-                <span class="sesion__usuario">
+                <a class="sesion__usuario" th:href="@{/perfil}" title="Mi perfil">
                     <span class="sesion__avatar" th:text="${#strings.substring(#authentication.principal.nombre(), 0, 1)}">U</span>
                     <span class="sesion__nombre" th:text="${#authentication.principal.nombre()}">Usuario</span>
-                </span>
+                </a>
                 <form th:action="@{/logout}" method="post">
                     <button type="submit" class="boton boton--chico boton--borde">Cerrar sesión</button>
                 </form>
@@ -67,6 +72,33 @@
         </div>
     </a>
 </article>
+
+<!-- Publicidad de las empresas en una seccion del sitio -->
+<section th:fragment="publicidad(avisos)" th:if="${avisos != null and !avisos.isEmpty()}" class="contenedor seccion"
+         aria-label="Publicidad">
+    <h2 class="seccion__titulo">Auspiciadores</h2>
+    <div class="banners">
+        <article class="banner" th:each="banner : ${avisos}">
+            <img th:src="@{'/' + ${banner.imagen}}" th:alt="|Publicidad de ${banner.marca}|" width="600" height="220"
+                 loading="lazy">
+            <div class="banner__texto">
+                <span class="banner__marca" th:text="${banner.marca}">Marca</span>
+                <strong th:text="${banner.titulo}">Título</strong>
+                <p th:text="${banner.mensaje}">Mensaje</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<!-- Confirmacion antes de eliminar: la abre sitio.js para los formularios con data-confirmar -->
+<dialog th:fragment="confirmacion" id="confirmacion" class="dialogo" data-estado="cerrado"
+        aria-labelledby="confirmacion-texto">
+    <p id="confirmacion-texto">¿Quieres eliminarlo?</p>
+    <div class="acciones">
+        <button type="button" class="boton boton--peligro" data-aceptar>Eliminar</button>
+        <button type="button" class="boton boton--borde" data-cancelar>Cancelar</button>
+    </div>
+</dialog>
 
 <footer th:fragment="pie" class="pie">
     <div class="contenedor pie__contenido">

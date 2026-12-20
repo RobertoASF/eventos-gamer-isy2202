@@ -54,7 +54,7 @@ class ManejadorErroresWebTest extends PruebaWeb {
 
     @Test
     void siLaApiNoRespondeNoMuestraDetallesInternos() throws Exception {
-        when(clienteEventos.banners()).thenThrow(new ResourceAccessException("Connection refused: ms-eventos:8082"));
+        when(clienteEventos.banners("INICIO")).thenThrow(new ResourceAccessException("Connection refused: ms-eventos:8082"));
         mvc.perform(get("/")).andExpect(status().isServiceUnavailable())
                 .andExpect(content().string(containsString("No pudimos cargar la información")))
                 .andExpect(content().string(not(containsString("ms-eventos:8082"))));

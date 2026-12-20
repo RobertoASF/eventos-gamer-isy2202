@@ -23,7 +23,14 @@ public record EventoDetalle(
         int cupos,
         int interesados,
         String imagenPortada,
-        List<Foto> fotos) {
+        List<Foto> fotos,
+        boolean estacionamiento,
+        boolean locomocion,
+        boolean comida,
+        boolean alojamiento,
+        List<Expositor> expositores,
+        List<String> marcas,
+        boolean editable) {
 
     public boolean esOnline() {
         return "ONLINE".equals(modalidad);

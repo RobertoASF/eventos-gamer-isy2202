@@ -32,7 +32,8 @@ import org.springframework.web.client.ResourceAccessException;
 class SeguridadConfigTest extends PruebaWeb {
 
     @ParameterizedTest
-    @ValueSource(strings = {"/", "/inicio", "/buscar", "/login", "/css/estilos.css", "/js/detalle.js", "/favicon.svg"})
+    @ValueSource(strings = {"/", "/inicio", "/buscar", "/login", "/registro", "/css/estilos.css", "/css/tokens.css",
+        "/fuentes/dm-sans.woff2", "/js/sitio.js", "/js/detalle.js", "/favicon.svg"})
     void lasPaginasPublicasAbrenSinSesion(String ruta) throws Exception {
         when(clienteEventos.filtros()).thenReturn(Datos.filtros());
         when(clienteEventos.buscar(ArgumentMatchers.any(), ArgumentMatchers.anyInt()))
@@ -41,7 +42,7 @@ class SeguridadConfigTest extends PruebaWeb {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/detalle/1", "/comunidad", "/detalle/1/multimedia/2", "/ruta-que-no-existe"})
+    @ValueSource(strings = {"/detalle/1", "/comunidad", "/perfil", "/publicar", "/mis-eventos", "/empresa", "/detalle/1/multimedia/2", "/ruta-que-no-existe"})
     void lasPaginasPrivadasSinSesionLlevanAlLogin(String ruta) throws Exception {
         mvc.perform(get(ruta)).andExpect(status().is3xxRedirection()).andExpect(header().string("Location", endsWith("/login")));
         verifyNoInteractions(clienteEventos, clienteInteracciones);

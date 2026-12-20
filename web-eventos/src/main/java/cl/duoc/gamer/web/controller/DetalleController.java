@@ -33,6 +33,7 @@ public class DetalleController {
         model.addAttribute("evento", evento);
         model.addAttribute("multimedia", clienteInteracciones.multimedia(id, usuario.token()));
         model.addAttribute("opiniones", opiniones);
+        model.addAttribute("banners", clienteEventos.banners("DETALLE"));
         model.addAttribute("compartidos", clienteInteracciones.compartidos(id, usuario.token()));
         model.addAttribute("urlEvento", enlacesCompartir.urlEvento(id));
         model.addAttribute("redes", enlacesCompartir.enlaces(id, evento.nombre()));

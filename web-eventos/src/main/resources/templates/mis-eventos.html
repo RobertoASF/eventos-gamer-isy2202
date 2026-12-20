@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera('Mis eventos')}"><title>Eventos Gamer</title></head>
+<body>
+<header th:replace="~{fragmentos :: menu('publicar')}"></header>
+
+<main class="contenedor seccion">
+    <div class="seccion__cabecera">
+        <h1 class="pagina__titulo">Mis eventos</h1>
+        <a class="boton" th:href="@{/publicar}">Publicar un evento</a>
+    </div>
+    <p class="aviso aviso--ok" th:if="${aviso}" th:text="${aviso}" role="status">Listo</p>
+    <ul class="lista" th:unless="${eventos.isEmpty()}">
+        <li class="fila" th:each="evento : ${eventos}">
+            <img th:src="@{'/' + ${evento.imagenPortada}}" alt="" width="160" height="90" loading="lazy">
+            <div class="fila__datos">
+                <a class="enlace" th:href="@{/detalle/{id}(id=${evento.id})}" th:text="${evento.nombre}">Evento</a>
+                <span th:text="|${#temporals.format(evento.fechaInicio, 'dd MMM yyyy, HH:mm')} · ${evento.ciudad}, ${evento.pais}|">Datos</span>
+            </div>
+            <div class="acciones">
+                <a class="boton boton--borde boton--chico" th:href="@{/mis-eventos/{id}/editar(id=${evento.id})}">Editar</a>
+                <form method="post" th:action="@{/mis-eventos/{id}/eliminar(id=${evento.id})}"
+                      th:attr="data-confirmar=|¿Quieres eliminar ${evento.nombre}? También se borran sus fotos, videos y opiniones.|">
+                    <button type="submit" class="boton-texto">Eliminar</button>
+                </form>
+            </div>
+        </li>
+    </ul>
+    <p class="vacio" th:if="${eventos.isEmpty()}">Todavía no publicas eventos. El primero aparecerá aquí.</p>
+    <dialog th:replace="~{fragmentos :: confirmacion}"></dialog>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

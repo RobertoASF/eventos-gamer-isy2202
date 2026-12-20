@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera('Mi empresa')}"><title>Eventos Gamer</title></head>
+<body>
+<header th:replace="~{fragmentos :: menu('empresa')}"></header>
+
+<main class="contenedor seccion">
+    <h1 class="pagina__titulo">Mi empresa</h1>
+    <p class="pagina__bajada">Administra tus marcas, los eventos en los que estarán presentes y las secciones donde aparece su publicidad.</p>
+    <p class="aviso aviso--ok" th:if="${aviso}" th:text="${aviso}" role="status">Listo</p>
+    <section class="bloque" id="marcas">
+        <h2>Marcas</h2>
+        <ul class="lista" th:unless="${marcas.isEmpty()}">
+            <li class="fila" th:each="marca : ${marcas}">
+                <div class="fila__datos">
+                    <strong th:text="${marca.nombre}">Marca</strong>
+                    <span th:text="${marca.descripcion}">Descripción</span>
+                    <span th:text="${marca.eventos.isEmpty()} ? 'Sin eventos asignados' : |Presente en: ${#strings.listJoin(marca.eventos.![nombre], ', ')}|">Eventos</span>
+                </div>
+                <div class="acciones">
+                    <a class="boton boton--borde boton--chico" th:href="@{/empresa(marca=${marca.id})}">Editar</a>
+                    <form method="post" th:action="@{/empresa/marcas/eliminar}" data-confirmar="¿Quieres eliminar la marca? También se borra su publicidad.">
+                        <input type="hidden" name="id" th:value="${marca.id}">
+                        <button type="submit" class="boton-texto">Eliminar</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+        <p class="vacio" th:if="${marcas.isEmpty()}">Todavía no registras marcas.</p>
+        <form class="ficha-form" method="post" th:action="@{/empresa/marcas}" th:object="${marcaForm}">
+            <h3 class="campo--ancho" th:text="${marcaId == null} ? 'Agregar una marca' : 'Editar marca'">Agregar una marca</h3>
+            <input type="hidden" name="id" th:if="${marcaId != null}" th:value="${marcaId}">
+            <p class="aviso aviso--error campo--ancho" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}" role="alert"></p>
+            <div class="campo">
+                <label for="nombre">Nombre de la marca</label>
+                <input type="text" id="nombre" th:field="*{nombre}" maxlength="60" required>
+                <p class="campo__error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p>
+            </div>
+            <div class="campo">
+                <label for="descripcion">Información de la marca</label>
+                <input type="text" id="descripcion" th:field="*{descripcion}" maxlength="300" required>
+                <p class="campo__error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></p>
+            </div>
+            <fieldset class="grupo">
+                <legend>Eventos en los que estará presente</legend>
+                <div class="opciones">
+                    <label class="opcion" th:each="evento : ${eventos}">
+                        <input type="checkbox" name="eventos" th:value="${evento.id}" th:checked="${marcaForm.eventos.contains(evento.id)}">
+                        <span th:text="${evento.nombre}">Evento</span>
+                    </label>
+                </div>
+                <p class="campo__error" th:if="${#fields.hasErrors('eventos')}" th:errors="*{eventos}"></p>
+            </fieldset>
+            <div class="acciones">
+                <button type="submit" class="boton">Guardar marca</button>
+                <a class="boton boton--borde" th:if="${marcaId != null}" th:href="@{/empresa}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+    <section class="bloque" id="publicidad">
+        <h2>Publicidad</h2>
+        <ul class="lista" th:unless="${avisos.isEmpty()}">
+            <li class="fila" th:each="publicidad : ${avisos}">
+                <img th:src="@{'/' + ${publicidad.imagen}}" alt="" width="160" height="59" loading="lazy">
+                <div class="fila__datos">
+                    <strong th:text="${publicidad.titulo}">Título</strong>
+                    <span th:text="|${publicidad.marca} · ${publicidad.activo ? 'Activa' : 'Pausada'}|">Marca</span>
+                    <span th:text="|Secciones: ${#strings.toLowerCase(#strings.listJoin(publicidad.secciones, ', '))}|">Secciones</span>
+                </div>
+                <div class="acciones">
+                    <a class="boton boton--borde boton--chico" th:href="@{/empresa(aviso=${publicidad.id})}">Editar</a>
+                    <form method="post" th:action="@{/empresa/publicidad/eliminar}" data-confirmar="¿Quieres eliminar esta publicidad?">
+                        <input type="hidden" name="id" th:value="${publicidad.id}">
+                        <button type="submit" class="boton-texto">Eliminar</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+        <p class="vacio" th:if="${avisos.isEmpty()}">Todavía no tienes publicidad.</p>
+        <p class="campo__ayuda" th:if="${marcas.isEmpty()}">Agrega una marca para crear su publicidad.</p>
+        <form class="ficha-form" method="post" th:unless="${marcas.isEmpty()}" th:action="@{/empresa/publicidad}" th:object="${publicidadForm}">
+            <h3 class="campo--ancho" th:text="${avisoId == null} ? 'Crear publicidad' : 'Editar publicidad'">Crear publicidad</h3>
+            <input type="hidden" name="id" th:if="${avisoId != null}" th:value="${avisoId}">
+            <p class="aviso aviso--error campo--ancho" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}" role="alert"></p>
+            <div class="campo">
+                <label for="marcaId">Marca</label>
+                <select id="marcaId" th:field="*{marcaId}" required>
+                    <option th:each="marca : ${marcas}" th:value="${marca.id}" th:text="${marca.nombre}">Marca</option>
+                </select>
+                <p class="campo__error" th:if="${#fields.hasErrors('marcaId')}" th:errors="*{marcaId}"></p>
+            </div>
+            <div class="campo">
+                <label for="titulo">Título</label>
+                <input type="text" id="titulo" th:field="*{titulo}" maxlength="80" required>
+                <p class="campo__error" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}"></p>
+            </div>
+            <div class="campo campo--ancho">
+                <label for="mensaje">Mensaje</label>
+                <input type="text" id="mensaje" th:field="*{mensaje}" maxlength="200" required>
+                <p class="campo__error" th:if="${#fields.hasErrors('mensaje')}" th:errors="*{mensaje}"></p>
+            </div>
+            <fieldset class="grupo">
+                <legend>Diseño</legend>
+                <div class="avatares avatares--anchos">
+                    <label class="avatar" th:each="n : ${#numbers.sequence(1, 4)}">
+                        <input type="radio" name="diseno" th:value="${n}" th:checked="${publicidadForm.diseno == n}">
+                        <img th:src="@{/img/banners/banner-{n}.svg(n=${n})}" th:alt="|Diseño ${n}|" width="180" height="66">
+                    </label>
+                </div>
+                <p class="campo__error" th:if="${#fields.hasErrors('diseno')}" th:errors="*{diseno}"></p>
+            </fieldset>
+            <fieldset class="grupo">
+                <legend>Secciones donde aparece</legend>
+                <div class="opciones">
+                    <label class="opcion"><input type="checkbox" name="secciones" value="INICIO" th:checked="${publicidadForm.secciones.contains('INICIO')}"> Inicio</label>
+                    <label class="opcion"><input type="checkbox" name="secciones" value="BUSQUEDA" th:checked="${publicidadForm.secciones.contains('BUSQUEDA')}"> Búsqueda</label>
+                    <label class="opcion"><input type="checkbox" name="secciones" value="DETALLE" th:checked="${publicidadForm.secciones.contains('DETALLE')}"> Detalle de eventos</label>
+                </div>
+                <p class="campo__error" th:if="${#fields.hasErrors('secciones')}" th:errors="*{secciones}"></p>
+            </fieldset>
+            <label class="opcion"><input type="checkbox" th:field="*{activo}"> Publicidad activa</label>
+            <div class="acciones">
+                <button type="submit" class="boton">Guardar publicidad</button>
+                <a class="boton boton--borde" th:if="${avisoId != null}" th:href="@{/empresa}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+    <dialog th:replace="~{fragmentos :: confirmacion}"></dialog>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

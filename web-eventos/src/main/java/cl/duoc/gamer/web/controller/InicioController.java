@@ -14,7 +14,8 @@ public class InicioController {
 
     @GetMapping({"/", "/inicio"})
     public String inicio(Model model) {
-        model.addAttribute("banners", clienteEventos.banners());
+        model.addAttribute("banners", clienteEventos.banners("INICIO"));
+        model.addAttribute("destacados", clienteEventos.destacados());
         model.addAttribute("recientes", clienteEventos.recientes());
         model.addAttribute("populares", clienteEventos.populares());
         return "inicio";

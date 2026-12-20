@@ -40,7 +40,7 @@ class RenovacionTokenFilterTest {
             new UsuarioSesion("vale", "Valentina Mora", "USUARIO", "jwt-1", "r-1", Instant.now());
 
     private final ClienteUsuarios cliente = mock(ClienteUsuarios.class);
-    private final RenovacionTokenFilter filtro = new RenovacionTokenFilter(cliente);
+    private final RenovacionTokenFilter filtro = new RenovacionTokenFilter(new RenovadorTokens(cliente));
     private final MockHttpSession sesion = new MockHttpSession();
 
     @AfterEach

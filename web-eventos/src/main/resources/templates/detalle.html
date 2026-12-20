@@ -26,7 +26,7 @@
                     <dd th:text="|*{videojuego} (*{generoVideojuego})|">Videojuego</dd>
                 </div>
                 <div th:unless="*{esOnline()}">
-                    <dt>Ubicación</dt>
+                    <dt>Dirección</dt>
                     <dd th:text="|*{lugar}, *{ciudad}, *{pais}|">Lugar</dd>
                 </div>
                 <div th:if="*{esOnline()}">
@@ -58,6 +58,8 @@
                     <dd th:text="${#numbers.formatInteger(evento.interesados, 1, 'POINT')}">0</dd>
                 </div>
             </dl>
+            <a class="boton boton--borde boton--chico" th:if="*{editable}"
+               th:href="@{/mis-eventos/{id}/editar(id=${evento.id})}">Editar evento</a>
         </div>
     </div>
 
@@ -73,6 +75,28 @@
         <section class="bloque">
             <h2>Inscripción</h2>
             <p th:text="*{inscripcion}">Inscripción</p>
+        </section>
+        <section class="bloque" th:unless="*{esOnline()}">
+            <h2>Servicios del recinto</h2>
+            <ul class="servicios">
+                <li th:classappend="*{estacionamiento} ? 'servicios--si'">Estacionamiento <span th:text="*{estacionamiento} ? 'Sí' : 'No'">Sí</span></li>
+                <li th:classappend="*{locomocion} ? 'servicios--si'">Locomoción colectiva <span th:text="*{locomocion} ? 'Sí' : 'No'">Sí</span></li>
+                <li th:classappend="*{comida} ? 'servicios--si'">Comidas <span th:text="*{comida} ? 'Sí' : 'No'">Sí</span></li>
+                <li th:classappend="*{alojamiento} ? 'servicios--si'">Alojamiento <span th:text="*{alojamiento} ? 'Sí' : 'No'">Sí</span></li>
+            </ul>
+        </section>
+        <section class="bloque" th:unless="*{expositores.isEmpty()}">
+            <h2>Expositores principales</h2>
+            <ul class="expositores">
+                <li th:each="expositor : *{expositores}">
+                    <strong th:text="${expositor.nombre}">Nombre</strong>
+                    <span th:text="${expositor.tema}">Tema</span>
+                </li>
+            </ul>
+        </section>
+        <section class="bloque" th:unless="*{marcas.isEmpty()}">
+            <h2>Marcas presentes</h2>
+            <p th:text="*{#strings.listJoin(marcas, ', ')}">Marcas</p>
         </section>
     </div>
 
@@ -237,6 +261,7 @@
         </div>
     </section>
 </main>
+<section th:replace="~{fragmentos :: publicidad(${banners})}"></section>
 
 <footer th:replace="~{fragmentos :: pie}"></footer>
 <script th:src="@{/js/detalle.js}" defer></script>

@@ -19,6 +19,8 @@
         <p class="aviso aviso--error" th:if="${param.expirada}" role="alert">Tu sesión expiró. Vuelve a iniciar sesión.</p>
         <p class="aviso aviso--ok" th:if="${param.salir}" role="status">Cerraste sesión correctamente.</p>
 
+        <p class="aviso aviso--ok" th:if="${param.registrado}" role="status">Tu cuenta está lista. Ingresa con tus datos.</p>
+
         <form class="formulario" th:action="@{/login}" method="post">
             <div class="campo">
                 <label for="username">Usuario</label>
@@ -31,6 +33,7 @@
             <button type="submit" class="boton boton--bloque">Ingresar</button>
         </form>
 
+        <p class="acceso__nota">¿No tienes cuenta? <a th:href="@{/registro}">Regístrate</a>.</p>
         <p class="acceso__nota">¿Solo quieres mirar? Puedes <a th:href="@{/buscar}">buscar eventos</a> sin iniciar sesión.</p>
     </section>
 </main>

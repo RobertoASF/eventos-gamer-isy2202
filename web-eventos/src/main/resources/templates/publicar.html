@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera(${id == null} ? 'Publicar evento' : 'Editar evento')}"><title>Eventos Gamer</title></head>
+<body>
+<header th:replace="~{fragmentos :: menu('publicar')}"></header>
+
+<main class="contenedor seccion">
+    <h1 class="pagina__titulo" th:text="${id == null} ? 'Publicar un evento' : 'Editar evento'">Publicar un evento</h1>
+    <p class="pagina__bajada">Las fotos y los videos se agregan desde la página del evento una vez publicado.</p>
+    <form class="ficha-form" method="post" th:object="${form}"
+          th:action="${id == null} ? @{/publicar} : @{/mis-eventos/{id}/editar(id=${id})}">
+        <p class="aviso aviso--error campo--ancho" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}" role="alert"></p>
+        <div class="campo campo--ancho">
+            <label for="nombre">Nombre del evento</label>
+            <input type="text" id="nombre" th:field="*{nombre}" maxlength="120" required>
+            <p class="campo__error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p>
+        </div>
+        <div class="campo campo--ancho">
+            <label for="resumen">Resumen</label>
+            <input type="text" id="resumen" th:field="*{resumen}" maxlength="250" required>
+            <p class="campo__error" th:if="${#fields.hasErrors('resumen')}" th:errors="*{resumen}"></p>
+        </div>
+        <div class="campo campo--ancho">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" th:field="*{descripcion}" rows="5" maxlength="2000" required></textarea>
+            <p class="campo__error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></p>
+        </div>
+        <div class="campo">
+            <label for="videojuegoId">Videojuego</label>
+            <select id="videojuegoId" th:field="*{videojuegoId}" required>
+                <option value="">Elige una opción</option>
+                <option th:each="opcion : ${opciones.videojuegos}" th:value="${opcion.id}" th:text="${opcion.nombre}">Opción</option>
+            </select>
+            <p class="campo__error" th:if="${#fields.hasErrors('videojuegoId')}" th:errors="*{videojuegoId}"></p>
+        </div>
+        <div class="campo">
+            <label for="categoriaId">Tipo de evento</label>
+            <select id="categoriaId" th:field="*{categoriaId}" required>
+                <option value="">Elige una opción</option>
+                <option th:each="opcion : ${opciones.categorias}" th:value="${opcion.id}" th:text="${opcion.nombre}">Opción</option>
+            </select>
+            <p class="campo__error" th:if="${#fields.hasErrors('categoriaId')}" th:errors="*{categoriaId}"></p>
+        </div>
+        <div class="campo">
+            <label for="modalidad">Modalidad</label>
+            <select id="modalidad" th:field="*{modalidad}">
+                <option value="PRESENCIAL">Presencial</option>
+                <option value="ONLINE">Online</option>
+            </select>
+            <p class="campo__error" th:if="${#fields.hasErrors('modalidad')}" th:errors="*{modalidad}"></p>
+        </div>
+        <div class="campo">
+            <label for="fechaInicio">Fecha y hora</label>
+            <input type="datetime-local" id="fechaInicio" name="fechaInicio" th:value="${#temporals.format(form.fechaInicio, 'yyyy-MM-dd''T''HH:mm')}" required>
+            <p class="campo__error" th:if="${#fields.hasErrors('fechaInicio')}" th:errors="*{fechaInicio}"></p>
+        </div>
+        <div class="campo">
+            <label for="pais">País</label>
+            <input type="text" id="pais" th:field="*{pais}" maxlength="60" required>
+            <p class="campo__error" th:if="${#fields.hasErrors('pais')}" th:errors="*{pais}"></p>
+        </div>
+        <div class="campo">
+            <label for="ciudad">Ciudad</label>
+            <input type="text" id="ciudad" th:field="*{ciudad}" maxlength="60" required>
+            <p class="campo__error" th:if="${#fields.hasErrors('ciudad')}" th:errors="*{ciudad}"></p>
+        </div>
+        <div class="campo">
+            <label for="lugar">Dirección</label>
+            <input type="text" id="lugar" th:field="*{lugar}" maxlength="150">
+            <p class="campo__ayuda">Obligatoria en los eventos presenciales.</p>
+            <p class="campo__error" th:if="${#fields.hasErrors('lugar')}" th:errors="*{lugar}"></p>
+        </div>
+        <div class="campo">
+            <label for="enlaceAcceso">Enlace de acceso</label>
+            <input type="text" id="enlaceAcceso" th:field="*{enlaceAcceso}" maxlength="255">
+            <p class="campo__ayuda">Obligatorio en los eventos online. Debe empezar con https://.</p>
+            <p class="campo__error" th:if="${#fields.hasErrors('enlaceAcceso')}" th:errors="*{enlaceAcceso}"></p>
+        </div>
+        <div class="campo">
+            <label for="organizador">Organizador</label>
+            <input type="text" id="organizador" th:field="*{organizador}" maxlength="120" required>
+            <p class="campo__error" th:if="${#fields.hasErrors('organizador')}" th:errors="*{organizador}"></p>
+        </div>
+        <div class="campo">
+            <label for="valorEntrada">Valor de la entrada (CLP)</label>
+            <input type="number" id="valorEntrada" th:field="*{valorEntrada}" min="0" max="10000000" required>
+            <p class="campo__ayuda">Usa 0 si es gratis.</p>
+            <p class="campo__error" th:if="${#fields.hasErrors('valorEntrada')}" th:errors="*{valorEntrada}"></p>
+        </div>
+        <div class="campo">
+            <label for="cupos">Cupos</label>
+            <input type="number" id="cupos" th:field="*{cupos}" min="1" max="1000000" required>
+            <p class="campo__error" th:if="${#fields.hasErrors('cupos')}" th:errors="*{cupos}"></p>
+        </div>
+        <div class="campo campo--ancho">
+            <label for="requisitos">Requisitos de participación</label>
+            <textarea id="requisitos" th:field="*{requisitos}" rows="3" maxlength="1000" required></textarea>
+            <p class="campo__error" th:if="${#fields.hasErrors('requisitos')}" th:errors="*{requisitos}"></p>
+        </div>
+        <div class="campo campo--ancho">
+            <label for="inscripcion">Cómo inscribirse</label>
+            <textarea id="inscripcion" th:field="*{inscripcion}" rows="3" maxlength="1000" required></textarea>
+            <p class="campo__error" th:if="${#fields.hasErrors('inscripcion')}" th:errors="*{inscripcion}"></p>
+        </div>
+        <fieldset class="grupo">
+            <legend>Servicios del recinto</legend>
+            <div class="opciones">
+                <label class="opcion"><input type="checkbox" th:field="*{estacionamiento}"> Estacionamiento</label>
+                <label class="opcion"><input type="checkbox" th:field="*{locomocion}"> Locomoción colectiva</label>
+                <label class="opcion"><input type="checkbox" th:field="*{comida}"> Comidas</label>
+                <label class="opcion"><input type="checkbox" th:field="*{alojamiento}"> Alojamiento</label>
+            </div>
+        </fieldset>
+        <fieldset class="grupo">
+            <legend>Expositores principales</legend>
+            <div class="expositor" th:each="expositor, fila : *{expositores}">
+                <div class="campo">
+                    <label th:for="|expositores${fila.index}.nombre|">Nombre</label>
+                    <input type="text" th:field="*{expositores[__${fila.index}__].nombre}" maxlength="80">
+                    <p class="campo__error" th:if="${#fields.hasErrors('expositores[__${fila.index}__].nombre')}"
+                       th:errors="*{expositores[__${fila.index}__].nombre}"></p>
+                </div>
+                <div class="campo">
+                    <label th:for="|expositores${fila.index}.tema|">Tema</label>
+                    <input type="text" th:field="*{expositores[__${fila.index}__].tema}" maxlength="150">
+                    <p class="campo__error" th:if="${#fields.hasErrors('expositores[__${fila.index}__].tema')}"
+                       th:errors="*{expositores[__${fila.index}__].tema}"></p>
+                </div>
+            </div>
+        </fieldset>
+        <div class="acciones">
+            <button type="submit" class="boton" th:text="${id == null} ? 'Publicar evento' : 'Guardar cambios'">Publicar evento</button>
+            <a class="boton boton--borde" th:href="@{/mis-eventos}">Cancelar</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>
