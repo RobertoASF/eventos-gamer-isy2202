@@ -25,6 +25,8 @@ class SeguridadConfigTest extends PruebaApi {
 
     private static final String PERFIL = "/api/usuarios/perfil";
 
+    private Long id = 1L;
+
     @Autowired
     private PasswordEncoder passwordEncoder;
 
@@ -49,7 +51,7 @@ class SeguridadConfigTest extends PruebaApi {
 
     @Test
     void unTokenValidoPermiteEntrar() throws Exception {
-        guardar("vale", "Valentina Mora");
+        id = guardar("vale", "Valentina Mora").getId();
         pedir(token(ClavesPrueba.CLAVES, TokenService.EMISOR, 60)).andExpect(status().isOk());
     }
 
@@ -81,10 +83,10 @@ class SeguridadConfigTest extends PruebaApi {
         return mvc.perform(get(PERFIL).header("Authorization", "Bearer " + token));
     }
 
-    private static String token(KeyPair claves, String emisor, long segundos) {
+    private String token(KeyPair claves, String emisor, long segundos) {
         Instant ahora = Instant.now();
         return ClavesPrueba.firmar(claves, new JWTClaimsSet.Builder().subject("vale")
                 .issuer(emisor).issueTime(Date.from(ahora.minusSeconds(7200)))
-                .expirationTime(Date.from(ahora.plusSeconds(segundos))).claim("rol", "USUARIO").build());
+                .expirationTime(Date.from(ahora.plusSeconds(segundos))).claim("uid", id).claim("rol", "USUARIO").build());
     }
 }

@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -42,6 +43,18 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ResponseEntity<Object> noEncontrado(RecursoNoEncontradoException ex, HttpServletRequest request) {
         return responder(HttpStatus.NOT_FOUND, ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(DatoEnUsoException.class)
+    public ResponseEntity<Object> enUso(DatoEnUsoException ex, HttpServletRequest request) {
+        return responder(HttpStatus.CONFLICT, ex.getMessage(), request.getRequestURI());
+    }
+
+    // Dos registros simultaneos con el mismo dato: la base de datos acepta solo el primero
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Object> duplicado(DataIntegrityViolationException ex, HttpServletRequest request) {
+        log.warn("Dato duplicado en {}", request.getRequestURI());
+        return responder(HttpStatus.CONFLICT, "Alguno de los datos ya está en uso", request.getRequestURI());
     }
 
     @ExceptionHandler(Exception.class)

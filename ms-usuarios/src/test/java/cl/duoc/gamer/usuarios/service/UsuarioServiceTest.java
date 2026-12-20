@@ -18,14 +18,14 @@ class UsuarioServiceTest {
 
     @Test
     void entregaElPerfil() {
-        when(repositorio.findByNombreUsuario("mati"))
+        when(repositorio.findById(3L))
                 .thenReturn(Optional.of(Datos.usuario("mati", "Matías Fuentes", "hash", Datos.rol(2, "USUARIO"))));
-        assertThat(servicio.perfil("mati").nombre()).isEqualTo("Matías Fuentes");
+        assertThat(servicio.perfil(3L).nombre()).isEqualTo("Matías Fuentes");
     }
 
     @Test
     void avisaSiElUsuarioFueEliminado() {
-        when(repositorio.findByNombreUsuario("mati")).thenReturn(Optional.empty());
-        assertThatThrownBy(() -> servicio.perfil("mati")).isInstanceOf(RecursoNoEncontradoException.class);
+        when(repositorio.findById(3L)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> servicio.perfil(3L)).isInstanceOf(RecursoNoEncontradoException.class);
     }
 }

@@ -1,6 +1,7 @@
 package cl.duoc.gamer.usuarios.service;
 
 import cl.duoc.gamer.usuarios.model.Usuario;
+import cl.duoc.gamer.usuarios.security.Permiso;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,6 +35,7 @@ public class TokenService {
                 .claim("uid", usuario.getId())
                 .claim("nombre", usuario.getNombre())
                 .claim("rol", usuario.getRol().getNombre())
+                .claim("permisos", Permiso.deRol(usuario.getRol().getNombre()))
                 .build();
         JwsHeader cabecera = JwsHeader.with(SignatureAlgorithm.RS256).build();
         return jwtEncoder.encode(JwtEncoderParameters.from(cabecera, datos)).getTokenValue();

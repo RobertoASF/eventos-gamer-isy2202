@@ -9,4 +9,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     @EntityGraph(attributePaths = "rol")
     Optional<Usuario> findByNombreUsuario(String nombreUsuario);
+
+    boolean existsByNombreUsuarioOrEmail(String nombreUsuario, String email);
+
+    boolean existsByNombreUsuarioAndIdNot(String nombreUsuario, Long id);
 }

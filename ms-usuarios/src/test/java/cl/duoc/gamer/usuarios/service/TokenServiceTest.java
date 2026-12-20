@@ -37,7 +37,8 @@ class TokenServiceTest extends PruebaApi {
         Usuario usuario = Datos.usuario("vale", "Valentina Mora", HASH, Datos.rol(2, "USUARIO"));
         usuario.setId(4L);
         Jwt jwt = decodificador.decode(tokenService.generar(usuario));
-        assertThat(jwt.getClaims().keySet()).containsExactlyInAnyOrder("iss", "sub", "iat", "exp", "uid", "nombre", "rol");
+        assertThat(jwt.getClaims().keySet()).containsExactlyInAnyOrder("iss", "sub", "iat", "exp", "uid", "nombre", "rol",
+                "permisos");
         assertThat(jwt.getClaims().toString()).doesNotContain(HASH, "@eventosgamer.cl");
     }
 }
