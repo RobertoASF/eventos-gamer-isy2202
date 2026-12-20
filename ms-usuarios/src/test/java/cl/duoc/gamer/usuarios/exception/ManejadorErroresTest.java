@@ -10,7 +10,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import cl.duoc.gamer.usuarios.dto.ErrorResponse;
 import cl.duoc.gamer.usuarios.soporte.PruebaApi;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -22,6 +24,14 @@ class ManejadorErroresTest extends PruebaApi {
 
     private final ManejadorErrores manejador = new ManejadorErrores();
     private final MockHttpServletRequest peticion = new MockHttpServletRequest("GET", "/api/x");
+
+    @Test
+    void unaPeticionMalFormadaOSimultaneaNoEsUnErrorInterno() {
+        assertThat(manejador.malCodificada(new InvalidParameterException("x"), peticion).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(manejador.simultanea(new OptimisticLockingFailureException("x"), peticion).getStatusCode())
+                .isEqualTo(HttpStatus.CONFLICT);
+    }
 
     @Test
     void unErrorInternoNoMuestraDetalles() {

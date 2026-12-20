@@ -1,0 +1,287 @@
+{
+ "eventos-gamer-web": {
+  "gate": {
+   "status": "OK",
+   "conditions": [
+    {
+     "status": "OK",
+     "metricKey": "reliability_rating",
+     "comparator": "GT",
+     "errorThreshold": "1",
+     "actualValue": "1"
+    },
+    {
+     "status": "OK",
+     "metricKey": "security_rating",
+     "comparator": "GT",
+     "errorThreshold": "1",
+     "actualValue": "1"
+    },
+    {
+     "status": "OK",
+     "metricKey": "new_duplicated_lines_density",
+     "comparator": "GT",
+     "errorThreshold": "3",
+     "actualValue": "0.0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "blocker_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "critical_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "new_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "vulnerabilities",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    }
+   ],
+   "ignoredConditions": false,
+   "period": {
+    "mode": "PREVIOUS_VERSION",
+    "date": "2026-12-20T01:43:22+0000"
+   },
+   "caycStatus": "non-compliant"
+  },
+  "issues": [],
+  "hotspots": [],
+  "medidas": [
+   {
+    "metric": "coverage",
+    "value": "92.3",
+    "bestValue": false
+   },
+   {
+    "metric": "reliability_rating",
+    "value": "1.0",
+    "bestValue": true
+   },
+   {
+    "metric": "duplicated_lines_density",
+    "value": "0.0",
+    "bestValue": true
+   },
+   {
+    "metric": "security_rating",
+    "value": "1.0",
+    "bestValue": true
+   },
+   {
+    "metric": "ncloc",
+    "value": "4320"
+   },
+   {
+    "metric": "sqale_rating",
+    "value": "1.0",
+    "bestValue": true
+   }
+  ]
+ },
+ "eventos-gamer-ms-usuarios": {
+  "gate": {
+   "status": "OK",
+   "conditions": [
+    {
+     "status": "OK",
+     "metricKey": "reliability_rating",
+     "comparator": "GT",
+     "errorThreshold": "1",
+     "actualValue": "1"
+    },
+    {
+     "status": "OK",
+     "metricKey": "security_rating",
+     "comparator": "GT",
+     "errorThreshold": "1",
+     "actualValue": "1"
+    },
+    {
+     "status": "OK",
+     "metricKey": "new_duplicated_lines_density",
+     "comparator": "GT",
+     "errorThreshold": "3",
+     "actualValue": "0.0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "blocker_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "critical_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "new_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "vulnerabilities",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    }
+   ],
+   "ignoredConditions": false,
+   "period": {
+    "mode": "PREVIOUS_VERSION",
+    "date": "2026-12-20T01:43:27+0000"
+   },
+   "caycStatus": "non-compliant"
+  },
+  "issues": [],
+  "hotspots": [],
+  "medidas": [
+   {
+    "metric": "coverage",
+    "value": "99.0",
+    "bestValue": false
+   },
+   {
+    "metric": "reliability_rating",
+    "value": "1.0",
+    "bestValue": true
+   },
+   {
+    "metric": "duplicated_lines_density",
+    "value": "0.0",
+    "bestValue": true
+   },
+   {
+    "metric": "security_rating",
+    "value": "1.0",
+    "bestValue": true
+   },
+   {
+    "metric": "ncloc",
+    "value": "1317"
+   },
+   {
+    "metric": "sqale_rating",
+    "value": "1.0",
+    "bestValue": true
+   }
+  ]
+ },
+ "eventos-gamer-ms-eventos": {
+  "gate": {
+   "status": "OK",
+   "conditions": [
+    {
+     "status": "OK",
+     "metricKey": "reliability_rating",
+     "comparator": "GT",
+     "errorThreshold": "1",
+     "actualValue": "1"
+    },
+    {
+     "status": "OK",
+     "metricKey": "security_rating",
+     "comparator": "GT",
+     "errorThreshold": "1",
+     "actualValue": "1"
+    },
+    {
+     "status": "OK",
+     "metricKey": "new_duplicated_lines_density",
+     "comparator": "GT",
+     "errorThreshold": "3",
+     "actualValue": "0.0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "blocker_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "critical_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "new_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "vulnerabilities",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    }
+   ],
+   "ignoredConditions": false,
+   "period": {
+    "mode": "PREVIOUS_VERSION",
+    "date": "2026-12-20T01:43:31+0000"
+   },
+   "caycStatus": "non-compliant"
+  },
+  "issues": [],
+  "hotspots": [],
+  "medidas": [
+   {
+    "metric": "coverage",
+    "value": "98.7",
+    "bestValue": false
+   },
+   {
+    "metric": "reliability_rating",
+    "value": "1.0",
+    "bestValue": true
+   },
+   {
+    "metric": "duplicated_lines_density",
+    "value": "1.7",
+    "bestValue": false
+   },
+   {
+    "metric": "security_rating",
+    "value": "1.0",
+    "bestValue": true
+   },
+   {
+    "metric": "ncloc",
+    "value": "2624"
+   },
+   {
+    "metric": "sqale_rating",
+    "value": "1.0",
+    "bestValue": true
+   }
+  ]
+ }
+}

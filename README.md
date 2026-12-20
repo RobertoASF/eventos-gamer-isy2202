@@ -199,6 +199,8 @@ Cada análisis deja la salida de Maven y un resumen de los hallazgos en `sonar/r
 |---|---|
 | `antes` | Primer análisis: 7 vulnerabilidades (3 Critical), 9 bugs y 1 code smell |
 | `despues` | Después de las correcciones: Quality Gate aprobado, sin vulnerabilidades, bugs ni code smells |
+| `semana9-antes` | Versión con las funciones nuevas: 1 problema crítico en una prueba, 3 bugs y 2 code smells de severidad Major |
+| `semana9-despues` | Versión final: Quality Gate aprobado en los tres módulos, sin problemas abiertos |
 
 ## Análisis con OWASP ZAP
 
@@ -218,6 +220,8 @@ Los reportes de cada ejecución quedan en `zap/reportes`:
 | `antes` | Versión de la semana 2, antes de las correcciones |
 | `verificacion-1` | Primera verificación después de las correcciones |
 | `despues` | Verificación final |
+| `semana9-antes` | Versión con las funciones nuevas, una vez por rol |
+| `semana9-despues` | Versión final, una vez por rol |
 | `vm` | Sitio desplegado en AWS, escaneado desde fuera de la VM |
 
 ## Pruebas y cobertura
@@ -237,9 +241,9 @@ La compilación falla si un módulo baja de 90% en líneas o en ramas. Cada mód
 
 | Capa | Módulo | Pruebas | Líneas cubiertas | Ramas cubiertas |
 |---|---|---|---|---|
-| Frontend | web-eventos | 206 | 719 de 721 | 143 de 150 |
-| Backend | ms-usuarios | 113 | 301 de 305 | 82 de 82 |
-| Backend | ms-eventos | 211 | 637 de 639 | 183 de 192 |
+| Frontend | web-eventos | 207 | 719 de 721 | 143 de 150 |
+| Backend | ms-usuarios | 114 | 304 de 308 | 82 de 82 |
+| Backend | ms-eventos | 212 | 643 de 645 | 187 de 196 |
 
 ## Estructura
 

@@ -6,6 +6,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.http.InvalidParameterException;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -55,6 +57,19 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
     public ResponseEntity<Object> duplicado(DataIntegrityViolationException ex, HttpServletRequest request) {
         log.warn("Dato duplicado en {}", request.getRequestURI());
         return responder(HttpStatus.CONFLICT, "Alguno de los datos ya está en uso", request.getRequestURI());
+    }
+
+    // Parametros mal codificados, por ejemplo "?=x"
+    @ExceptionHandler(InvalidParameterException.class)
+    public ResponseEntity<Object> malCodificada(InvalidParameterException ex, HttpServletRequest request) {
+        return responder(HttpStatus.BAD_REQUEST, "La solicitud no es válida", request.getRequestURI());
+    }
+
+    // Otra peticion cambio o elimino el mismo registro mientras se guardaba
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    public ResponseEntity<Object> simultanea(ConcurrencyFailureException ex, HttpServletRequest request) {
+        return responder(HttpStatus.CONFLICT, "Los datos cambiaron mientras los guardabas. Intenta de nuevo",
+                request.getRequestURI());
     }
 
     @ExceptionHandler(Exception.class)

@@ -5,6 +5,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.http.InvalidParameterException;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -38,6 +40,19 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
     @ExceptionHandler(AccionNoPermitidaException.class)
     public ResponseEntity<Object> noPermitida(AccionNoPermitidaException ex, HttpServletRequest request) {
         return responder(HttpStatus.FORBIDDEN, ex.getMessage(), request.getRequestURI());
+    }
+
+    // Parametros mal codificados, por ejemplo "?=x"
+    @ExceptionHandler(InvalidParameterException.class)
+    public ResponseEntity<Object> malCodificada(InvalidParameterException ex, HttpServletRequest request) {
+        return responder(HttpStatus.BAD_REQUEST, "La solicitud no es válida", request.getRequestURI());
+    }
+
+    // Otra peticion cambio o elimino el mismo registro mientras se guardaba
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    public ResponseEntity<Object> simultanea(ConcurrencyFailureException ex, HttpServletRequest request) {
+        return responder(HttpStatus.CONFLICT, "Los datos cambiaron mientras los guardabas. Intenta de nuevo",
+                request.getRequestURI());
     }
 
     @ExceptionHandler(Exception.class)
