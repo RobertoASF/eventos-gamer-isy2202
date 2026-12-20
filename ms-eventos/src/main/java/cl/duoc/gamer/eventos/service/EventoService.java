@@ -11,7 +11,9 @@ import cl.duoc.gamer.eventos.model.Evento;
 import cl.duoc.gamer.eventos.model.Modalidad;
 import cl.duoc.gamer.eventos.repository.CategoriaRepository;
 import cl.duoc.gamer.eventos.repository.EventoRepository;
+import cl.duoc.gamer.eventos.repository.MarcaRepository;
 import cl.duoc.gamer.eventos.repository.VideojuegoRepository;
+import cl.duoc.gamer.eventos.security.UsuarioToken;
 import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -33,6 +35,7 @@ public class EventoService {
     private final EventoRepository eventoRepository;
     private final VideojuegoRepository videojuegoRepository;
     private final CategoriaRepository categoriaRepository;
+    private final MarcaRepository marcaRepository;
 
     // Eventos que aun no ocurren, del publicado mas nuevo al mas antiguo
     @Transactional(readOnly = true)
@@ -53,6 +56,14 @@ public class EventoService {
     }
 
     @Transactional(readOnly = true)
+    public List<EventoResumenResponse> destacados(int limite) {
+        PageRequest orden = PageRequest.of(0, limite, Sort.by("fechaInicio"));
+        return eventoRepository.findByDestacadoTrueAndFechaInicioAfter(LocalDateTime.now(), orden).stream()
+                .map(EventoResumenResponse::desde)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public PaginaResponse<EventoResumenResponse> buscar(FiltroEventosRequest filtro, int pagina, int tamano) {
         PageRequest orden = PageRequest.of(pagina, tamano, Sort.by(Sort.Direction.ASC, "fechaInicio", "id"));
         Page<Evento> resultado = eventoRepository.findAll(filtro(filtro), orden);
@@ -63,9 +74,10 @@ public class EventoService {
     }
 
     @Transactional(readOnly = true)
-    public EventoDetalleResponse detalle(Long id) {
+    public EventoDetalleResponse detalle(Long id, UsuarioToken usuario) {
         return eventoRepository.findDetalleById(id)
-                .map(EventoDetalleResponse::desde)
+                .map(evento -> EventoDetalleResponse.desde(evento, marcaRepository.nombresPresentesEn(id),
+                        usuario.puedeEliminar(evento.getAutorId())))
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe el evento con id " + id));
     }
 

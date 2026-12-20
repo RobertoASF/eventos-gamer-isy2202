@@ -1,5 +1,6 @@
 package cl.duoc.gamer.eventos.model;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -101,4 +102,27 @@ public class Evento {
     @OneToMany(mappedBy = "evento")
     @OrderBy("orden ASC")
     private List<FotoEvento> fotos = new ArrayList<>();
+
+    // Vacio en los eventos que publico la plataforma
+    @Column(updatable = false)
+    private Long autorId;
+
+    @Column(nullable = false)
+    private boolean destacado;
+
+    @Column(nullable = false)
+    private boolean estacionamiento;
+
+    @Column(nullable = false)
+    private boolean locomocion;
+
+    @Column(nullable = false)
+    private boolean comida;
+
+    @Column(nullable = false)
+    private boolean alojamiento;
+
+    @OneToMany(mappedBy = "evento", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("orden ASC")
+    private List<Expositor> expositores = new ArrayList<>();
 }

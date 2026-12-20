@@ -24,6 +24,14 @@ public interface EventoRepository extends JpaRepository<Evento, Long>, JpaSpecif
     @EntityGraph(attributePaths = {"videojuego", "categoria", "fotos"})
     Optional<Evento> findDetalleById(Long id);
 
+    @EntityGraph(attributePaths = {"videojuego", "categoria"})
+    List<Evento> findByDestacadoTrueAndFechaInicioAfter(LocalDateTime fecha, Pageable pagina);
+
+    @EntityGraph(attributePaths = {"videojuego", "categoria"})
+    List<Evento> findByAutorIdOrderByFechaInicioDesc(Long autorId);
+
+    long countByAutorIdAndFechaPublicacionAfter(Long autorId, LocalDateTime fecha);
+
     @Query("select distinct e.pais from Evento e order by e.pais")
     List<String> listarPaises();
 

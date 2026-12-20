@@ -25,9 +25,16 @@ public record EventoDetalleResponse(
         int cupos,
         int interesados,
         String imagenPortada,
-        List<FotoResponse> fotos) {
+        List<FotoResponse> fotos,
+        boolean estacionamiento,
+        boolean locomocion,
+        boolean comida,
+        boolean alojamiento,
+        List<ExpositorDatos> expositores,
+        List<String> marcas,
+        boolean editable) {
 
-    public static EventoDetalleResponse desde(Evento evento) {
+    public static EventoDetalleResponse desde(Evento evento, List<String> marcas, boolean editable) {
         return new EventoDetalleResponse(
                 evento.getId(),
                 evento.getNombre(),
@@ -48,6 +55,13 @@ public record EventoDetalleResponse(
                 evento.getCupos(),
                 evento.getInteresados(),
                 evento.getImagenPortada(),
-                evento.getFotos().stream().map(FotoResponse::desde).toList());
+                evento.getFotos().stream().map(FotoResponse::desde).toList(),
+                evento.isEstacionamiento(),
+                evento.isLocomocion(),
+                evento.isComida(),
+                evento.isAlojamiento(),
+                evento.getExpositores().stream().map(ExpositorDatos::desde).toList(),
+                marcas,
+                editable);
     }
 }

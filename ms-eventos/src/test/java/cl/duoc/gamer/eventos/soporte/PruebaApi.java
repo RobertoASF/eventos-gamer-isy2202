@@ -12,6 +12,7 @@ import jakarta.persistence.PersistenceContext;
 import java.security.KeyPair;
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -75,6 +76,12 @@ public abstract class PruebaApi {
         return ClavesPrueba.firmar(claves, new JWTClaimsSet.Builder()
                 .subject(usuario.nombreUsuario()).issuer(emisor).issueTime(Date.from(ahora.minusSeconds(7200)))
                 .expirationTime(Date.from(ahora.plusSeconds(segundos))).claim("uid", usuario.id())
-                .claim("nombre", usuario.nombre()).claim("rol", usuario.admin() ? "ADMIN" : "USUARIO").build());
+                .claim("nombre", usuario.nombre()).claim("rol", usuario.admin() ? "ADMIN" : "USUARIO")
+                .claim("permisos", permisos(usuario)).build());
+    }
+
+    private static List<String> permisos(UsuarioToken usuario) {
+        return usuario.nombreUsuario().startsWith("marca") ? List.of("EVENTO_PUBLICAR", "PUBLICIDAD_GESTIONAR")
+                : List.of("EVENTO_PUBLICAR");
     }
 }

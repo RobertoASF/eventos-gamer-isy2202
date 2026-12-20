@@ -9,6 +9,7 @@ import cl.duoc.gamer.eventos.model.Evento;
 import cl.duoc.gamer.eventos.model.FotoEvento;
 import cl.duoc.gamer.eventos.model.Modalidad;
 import cl.duoc.gamer.eventos.model.Multimedia;
+import cl.duoc.gamer.eventos.model.Seccion;
 import cl.duoc.gamer.eventos.model.TipoMultimedia;
 import cl.duoc.gamer.eventos.model.Videojuego;
 import cl.duoc.gamer.eventos.security.UsuarioToken;
@@ -26,6 +27,9 @@ public final class Datos {
     public static final UsuarioToken VALE = new UsuarioToken(2L, "vale", "Valentina Mora", false);
     public static final UsuarioToken MATI = new UsuarioToken(3L, "mati", "Matías Fuentes", false);
     public static final UsuarioToken ADMIN = new UsuarioToken(1L, "admin", "Administrador Plataforma", true);
+
+    public static final UsuarioToken MARCA = new UsuarioToken(8L, "marca", "Marca SpA", false);
+    public static final UsuarioToken OTRA_MARCA = new UsuarioToken(9L, "marca2", "Otra SpA", false);
 
     private Datos() {
     }
@@ -91,6 +95,7 @@ public final class Datos {
         banner.setImagen("/img/banners/banner-1.svg");
         banner.setOrden(orden);
         banner.setActivo(activo);
+        banner.getSecciones().add(Seccion.INICIO);
         return banner;
     }
 

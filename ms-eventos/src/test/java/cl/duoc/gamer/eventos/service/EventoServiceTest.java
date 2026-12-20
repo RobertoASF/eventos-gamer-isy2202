@@ -84,6 +84,12 @@ class EventoServiceTest extends PruebaApi {
     }
 
     @Test
+    void losDestacadosSonLosMarcadosQueAunNoOcurren() {
+        em.createQuery("update Evento e set e.destacado = true where e.nombre <> 'LAN Austral'").executeUpdate();
+        assertThat(servicio.destacados(4)).extracting(EventoResumenResponse::nombre).containsExactly("Copa Ñuble 100%");
+    }
+
+    @Test
     void laBusquedaSePagina() {
         FiltroEventosRequest todos = new FiltroEventosRequest(null, null, null, null, null, null, null, null);
         PaginaResponse<EventoResumenResponse> pagina = servicio.buscar(todos, 1, 2);
@@ -98,13 +104,13 @@ class EventoServiceTest extends PruebaApi {
         guardar(Datos.foto(evento, "/img/b.svg", 2));
         guardar(Datos.foto(evento, "/img/a.svg", 1));
         em.clear();
-        assertThat(servicio.detalle(copa.getId()).fotos()).extracting(FotoResponse::url)
+        assertThat(servicio.detalle(copa.getId(), Datos.VALE).fotos()).extracting(FotoResponse::url)
                 .containsExactly("/img/a.svg", "/img/b.svg");
     }
 
     @Test
     void unEventoInexistenteSeInforma() {
-        assertThatThrownBy(() -> servicio.detalle(999999L)).isInstanceOf(RecursoNoEncontradoException.class);
+        assertThatThrownBy(() -> servicio.detalle(999999L, Datos.VALE)).isInstanceOf(RecursoNoEncontradoException.class);
         assertThatThrownBy(() -> servicio.verificarQueExiste(999999L)).isInstanceOf(RecursoNoEncontradoException.class);
     }
 
