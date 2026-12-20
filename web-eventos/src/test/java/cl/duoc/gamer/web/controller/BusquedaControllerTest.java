@@ -41,6 +41,15 @@ class BusquedaControllerTest extends PruebaWeb {
                 && f.getDesde().getYear() == 2027), eq(0));
     }
 
+    // El navegador envia todos los campos, tambien los que quedan sin elegir
+    @Test
+    void elFormularioSinFiltrosMuestraTodosLosEventos() throws Exception {
+        mvc.perform(get("/buscar").param("nombre", "").param("videojuegoId", "").param("categoriaId", "")
+                        .param("pais", "").param("ciudad", "").param("modalidad", "").param("desde", "").param("hasta", ""))
+                .andExpect(model().attributeHasNoErrors("filtro"))
+                .andExpect(content().string(containsString("Copa Ñuble")));
+    }
+
     @ParameterizedTest
     @CsvSource({"-5,0", "2,2", "999999,500"})
     void laPaginaPedidaSeMantieneDentroDelRango(String pedida, int usada) throws Exception {

@@ -20,6 +20,13 @@ map "$request_method:$uri" $cliente_acceso {
 limit_req_zone $cliente_acceso zone=acceso:10m rate=12r/m;
 limit_req_status 429;
 
+# Reutiliza las conexiones hacia el sitio. Con una por peticion, muchas visitas seguidas agotan los puertos
+# disponibles y nginx responde 502
+upstream sitio {
+    server web-eventos:8080;
+    keepalive 32;
+}
+
 # HTTP: solo atiende el desafio de Let's Encrypt y redirige todo lo demas a HTTPS
 server {
     listen 80 default_server;
@@ -52,6 +59,41 @@ server {
 
     # Las redirecciones de nginx quedan relativas (Location: /eventos/), sin depender del host ni del puerto
     absolute_redirect off;
+
+    # Paginas de error que genera nginx, con las mismas cabeceras de seguridad que el resto
+    error_page 413 = @grande;
+    error_page 429 = @limite;
+    error_page 502 503 504 = @caido;
+
+    location @grande {
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header Content-Security-Policy "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        default_type "text/html; charset=utf-8";
+        return 413 '<!doctype html><html lang="es"><title>Archivo demasiado grande · Eventos Gamer</title><h1>Archivo demasiado grande</h1><p>Vuelve atrás y elige uno más liviano.</p></html>';
+    }
+
+    location @limite {
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header Content-Security-Policy "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        default_type "text/html; charset=utf-8";
+        return 429 '<!doctype html><html lang="es"><title>Demasiados intentos · Eventos Gamer</title><h1>Demasiados intentos</h1><p>Espera un minuto y vuelve a intentarlo.</p></html>';
+    }
+
+    location @caido {
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header Content-Security-Policy "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        default_type "text/html; charset=utf-8";
+        return 503 '<!doctype html><html lang="es"><title>Sitio no disponible · Eventos Gamer</title><h1>Sitio no disponible</h1><p>Estamos trabajando en ello. Intenta de nuevo en unos minutos.</p></html>';
+    }
 
     # Solo la ruta para subir fotos y videos recibe archivos (ver mas abajo). En el resto se rechazan
     # cuerpos grandes y conexiones lentas
@@ -92,7 +134,9 @@ server {
     location ~ ^/eventos/detalle/[0-9]+/multimedia$ {
         client_max_body_size 9m;
         client_body_timeout 60s;
-        proxy_pass http://web-eventos:8080;
+        proxy_pass http://sitio;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -104,7 +148,9 @@ server {
 
     location /eventos/ {
         limit_req zone=acceso burst=10 nodelay;
-        proxy_pass http://web-eventos:8080;
+        proxy_pass http://sitio;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

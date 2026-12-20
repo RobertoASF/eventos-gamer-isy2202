@@ -28,7 +28,8 @@ public class FiltroBusqueda {
     @Size(max = 60, message = "La ciudad puede tener hasta 60 caracteres")
     private String ciudad;
 
-    @Pattern(regexp = "PRESENCIAL|ONLINE", message = "Elige una modalidad de la lista")
+    // Vacio significa todas: es lo que envia el formulario cuando no se elige una
+    @Pattern(regexp = "(PRESENCIAL|ONLINE)?", message = "Elige una modalidad de la lista")
     private String modalidad;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
