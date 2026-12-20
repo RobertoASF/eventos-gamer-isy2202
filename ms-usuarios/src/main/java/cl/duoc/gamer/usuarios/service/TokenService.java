@@ -4,7 +4,7 @@ import cl.duoc.gamer.usuarios.model.Usuario;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -35,7 +35,7 @@ public class TokenService {
                 .claim("nombre", usuario.getNombre())
                 .claim("rol", usuario.getRol().getNombre())
                 .build();
-        JwsHeader cabecera = JwsHeader.with(MacAlgorithm.HS256).build();
+        JwsHeader cabecera = JwsHeader.with(SignatureAlgorithm.RS256).build();
         return jwtEncoder.encode(JwtEncoderParameters.from(cabecera, datos)).getTokenValue();
     }
 

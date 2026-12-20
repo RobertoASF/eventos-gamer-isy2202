@@ -36,7 +36,13 @@ class ProveedorAutenticacionApiTest {
                 UsernamePasswordAuthenticationToken.unauthenticated(usuario, "clave"));
         assertThat(resultado.isAuthenticated()).isTrue();
         assertThat(resultado.getAuthorities()).extracting("authority").containsExactly("ROLE_USUARIO");
-        assertThat(resultado.getPrincipal()).isEqualTo(new UsuarioSesion(usuario, nombre, "USUARIO", "jwt"));
+        assertThat(resultado.getPrincipal()).isInstanceOfSatisfying(UsuarioSesion.class, sesion -> {
+            assertThat(sesion.nombreUsuario()).isEqualTo(usuario);
+            assertThat(sesion.nombre()).isEqualTo(nombre);
+            assertThat(sesion.token()).isEqualTo("jwt");
+            assertThat(sesion.tokenRenovacion()).isEqualTo("renovacion");
+            assertThat(sesion.debeRenovar()).isFalse();
+        });
     }
 
     @Test
@@ -72,6 +78,6 @@ class ProveedorAutenticacionApiTest {
     }
 
     private LoginRespuesta respuesta(String usuario, String nombre, String rol) {
-        return new LoginRespuesta("jwt", "Bearer", 3600, new UsuarioDatos(2L, usuario, nombre, "a@b.cl", rol));
+        return new LoginRespuesta("jwt", "Bearer", 900, "renovacion", new UsuarioDatos(2L, usuario, nombre, "a@b.cl", rol));
     }
 }

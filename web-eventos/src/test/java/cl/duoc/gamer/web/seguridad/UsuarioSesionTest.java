@@ -13,7 +13,7 @@ class UsuarioSesionTest {
 
     @Test
     void elTextoNoIncluyeElToken() {
-        assertThat(Datos.VALE.toString()).contains("vale", "USUARIO").doesNotContain("token-vale");
+        assertThat(Datos.VALE.toString()).contains("vale", "USUARIO").doesNotContain("token-vale", "renovacion-vale");
         assertThat(Datos.VALE.getName()).isEqualTo("vale");
     }
 

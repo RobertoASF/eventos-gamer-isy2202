@@ -27,6 +27,11 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
         return responder(HttpStatus.UNAUTHORIZED, ex.getMessage(), request.getRequestURI());
     }
 
+    @ExceptionHandler(RenovacionInvalidaException.class)
+    public ResponseEntity<Object> renovacion(RenovacionInvalidaException ex, HttpServletRequest request) {
+        return responder(HttpStatus.UNAUTHORIZED, ex.getMessage(), request.getRequestURI());
+    }
+
     @ExceptionHandler(CuentaBloqueadaException.class)
     public ResponseEntity<Object> bloqueada(CuentaBloqueadaException ex, HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)

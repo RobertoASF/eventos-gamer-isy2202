@@ -1,9 +1,11 @@
 package cl.duoc.gamer.eventos.config;
 
 import cl.duoc.gamer.eventos.security.RespuestasSeguridad;
-import java.nio.charset.StandardCharsets;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
+import java.security.GeneralSecurityException;
+import java.security.KeyFactory;
+import java.security.interfaces.RSAPublicKey;
+import java.security.spec.X509EncodedKeySpec;
+import java.util.Base64;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -11,7 +13,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
@@ -48,12 +50,14 @@ public class SeguridadConfig {
         return http.build();
     }
 
-    // Usa el mismo secreto que ms-usuarios, asi valida los tokens sin llamar a ese servicio.
+    // Valida los tokens con la clave publica de ms-usuarios: este servicio puede comprobarlos, pero no emitirlos.
     // Ademas de la firma y la expiracion, exige que el emisor sea ms-usuarios
     @Bean
-    public JwtDecoder jwtDecoder(@Value("${jwt.secreto}") String secreto) {
-        SecretKey clave = new SecretKeySpec(secreto.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(clave).macAlgorithm(MacAlgorithm.HS256).build();
+    public JwtDecoder jwtDecoder(@Value("${jwt.clave-publica}") String clavePublica) throws GeneralSecurityException {
+        RSAPublicKey clave = (RSAPublicKey) KeyFactory.getInstance("RSA")
+                .generatePublic(new X509EncodedKeySpec(Base64.getDecoder().decode(clavePublica)));
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey(clave)
+                .signatureAlgorithm(SignatureAlgorithm.RS256).build();
         decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(EMISOR_TOKENS));
         return decoder;
     }

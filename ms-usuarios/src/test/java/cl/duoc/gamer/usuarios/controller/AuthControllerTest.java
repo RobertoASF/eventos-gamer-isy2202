@@ -30,7 +30,7 @@ class AuthControllerTest extends PruebaApi {
         guardar(usuario, nombre);
         login(usuario, CLAVE).andExpect(status().isOk())
                 .andExpect(jsonPath("$.tipo").value("Bearer"))
-                .andExpect(jsonPath("$.expiraEnSegundos").value(3600))
+                .andExpect(jsonPath("$.expiraEnSegundos").value(900))
                 .andExpect(jsonPath("$.usuario.rol").value("USUARIO"))
                 .andExpect(jsonPath("$.usuario.nombre").value(nombre));
     }
@@ -80,14 +80,65 @@ class AuthControllerTest extends PruebaApi {
         login(usuario, clave).andExpect(status().isBadRequest()).andExpect(jsonPath("$.detalles." + campo).exists());
     }
 
+    @Test
+    void renovarEntregaTokensNuevosQueSirven() throws Exception {
+        guardar("renueva", "Valentina Mora");
+        String primero = campo(login("renueva", CLAVE), "tokenRenovacion");
+        ResultActions renovacion = enviar("renovar", primero).andExpect(status().isOk())
+                .andExpect(jsonPath("$.usuario.nombreUsuario").value("renueva"));
+        assertThat(campo(renovacion, "tokenRenovacion")).isNotEqualTo(primero);
+        mvc.perform(get("/api/usuarios/perfil").header("Authorization", "Bearer " + campo(renovacion, "token")))
+                .andExpect(status().isOk());
+    }
+
+    // Robo de token: cuando aparece uno ya usado tambien deja de servir el que esta vigente
+    @Test
+    void reutilizarUnTokenDeRenovacionCierraLaSesionCompleta() throws Exception {
+        guardar("robado", "Valentina Mora");
+        String primero = campo(login("robado", CLAVE), "tokenRenovacion");
+        String vigente = campo(enviar("renovar", primero), "tokenRenovacion");
+        enviar("renovar", primero).andExpect(status().isUnauthorized());
+        enviar("renovar", vigente).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void despuesDeSalirNoSePuedeRenovar() throws Exception {
+        guardar("sale", "Valentina Mora");
+        String token = campo(login("sale", CLAVE), "tokenRenovacion");
+        enviar("salir", token).andExpect(status().isNoContent());
+        enviar("renovar", token).andExpect(status().isUnauthorized());
+        enviar("salir", "desconocido").andExpect(status().isNoContent());
+    }
+
+    @Test
+    void renovarExigeTokenCsrfYUnTokenConFormatoValido() throws Exception {
+        mvc.perform(post("/api/auth/renovar").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"tokenRenovacion\":\"x\"}")).andExpect(status().isForbidden());
+        enviar("renovar", "").andExpect(status().isBadRequest());
+        enviar("renovar", "x".repeat(65)).andExpect(status().isBadRequest());
+    }
+
+    private ResultActions enviar(String accion, String token) throws Exception {
+        return publicar("/api/auth/" + accion, "{\"tokenRenovacion\":\"" + token + "\"}");
+    }
+
+    private static String campo(ResultActions resultado, String nombre) throws Exception {
+        return resultado.andReturn().getResponse().getContentAsString()
+                .replaceAll(".*\"" + nombre + "\":\"([^\"]+)\".*", "$1");
+    }
+
     private ResultActions login(String usuario, String clave) throws Exception {
+        return publicar("/api/auth/login", "{\"nombreUsuario\":\"" + usuario + "\",\"password\":\"" + clave + "\"}");
+    }
+
+    private ResultActions publicar(String ruta, String json) throws Exception {
         MockHttpServletResponse csrf = mvc.perform(get("/api/auth/csrf")).andReturn().getResponse();
         Cookie cookie = csrf.getCookie("XSRF-TOKEN");
         assertThat(cookie.isHttpOnly()).isTrue();
         assertThat(cookie.getAttribute("SameSite")).isEqualTo("Strict");
-        return mvc.perform(post("/api/auth/login").cookie(cookie).header("X-XSRF-TOKEN", cookie.getValue())
+        return mvc.perform(post(ruta).cookie(cookie).header("X-XSRF-TOKEN", cookie.getValue())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"nombreUsuario\":\"" + usuario + "\",\"password\":\"" + clave + "\"}"));
+                .content(json));
     }
 
     private static String mensaje(ResultActions resultado) throws Exception {

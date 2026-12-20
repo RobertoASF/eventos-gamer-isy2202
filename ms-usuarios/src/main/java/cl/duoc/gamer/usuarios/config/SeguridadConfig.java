@@ -2,10 +2,17 @@ package cl.duoc.gamer.usuarios.config;
 
 import cl.duoc.gamer.usuarios.security.RespuestasSeguridad;
 import cl.duoc.gamer.usuarios.service.TokenService;
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import java.nio.charset.StandardCharsets;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+import java.security.GeneralSecurityException;
+import java.security.KeyFactory;
+import java.security.interfaces.RSAPrivateCrtKey;
+import java.security.interfaces.RSAPublicKey;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.security.spec.RSAPublicKeySpec;
+import java.util.Base64;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -15,7 +22,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
@@ -47,7 +54,8 @@ public class SeguridadConfig {
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(rutas -> rutas
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/renovar", "/api/auth/salir")
+                        .permitAll()
                         .requestMatchers("/actuator/health/**", "/error").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(servidor -> servidor
@@ -72,20 +80,27 @@ public class SeguridadConfig {
         return new BCryptPasswordEncoder();
     }
 
+    // Solo este servicio tiene la clave privada. La publica se calcula a partir de ella
     @Bean
-    public SecretKey claveJwt(@Value("${jwt.secreto}") String secreto) {
-        return new SecretKeySpec(secreto.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+    public RSAKey claveJwt(@Value("${jwt.clave-privada}") String clavePrivada) throws GeneralSecurityException {
+        KeyFactory fabrica = KeyFactory.getInstance("RSA");
+        RSAPrivateCrtKey privada = (RSAPrivateCrtKey) fabrica.generatePrivate(
+                new PKCS8EncodedKeySpec(Base64.getDecoder().decode(clavePrivada)));
+        RSAPublicKey publica = (RSAPublicKey) fabrica.generatePublic(
+                new RSAPublicKeySpec(privada.getModulus(), privada.getPublicExponent()));
+        return new RSAKey.Builder(publica).privateKey(privada).build();
     }
 
     @Bean
-    public JwtEncoder jwtEncoder(SecretKey claveJwt) {
-        return new NimbusJwtEncoder(new ImmutableSecret<>(claveJwt));
+    public JwtEncoder jwtEncoder(RSAKey claveJwt) {
+        return new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(claveJwt)));
     }
 
     // Ademas de la firma y la fecha de expiracion, exige que el token lo haya emitido este servicio
     @Bean
-    public JwtDecoder jwtDecoder(SecretKey claveJwt) {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(claveJwt).macAlgorithm(MacAlgorithm.HS256).build();
+    public JwtDecoder jwtDecoder(RSAKey claveJwt) throws JOSEException {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey(claveJwt.toRSAPublicKey())
+                .signatureAlgorithm(SignatureAlgorithm.RS256).build();
         decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(TokenService.EMISOR));
         return decoder;
     }

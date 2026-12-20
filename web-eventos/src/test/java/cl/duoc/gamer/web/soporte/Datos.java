@@ -21,7 +21,8 @@ import org.springframework.web.client.HttpClientErrorException;
 public final class Datos {
 
     public static final LocalDateTime FECHA = LocalDateTime.of(2027, 1, 15, 19, 30);
-    public static final UsuarioSesion VALE = new UsuarioSesion("vale", "Valentina Mora", "USUARIO", "token-vale");
+    public static final UsuarioSesion VALE = new UsuarioSesion("vale", "Valentina Mora", "USUARIO", "token-vale",
+            "renovacion-vale", java.time.Instant.parse("2099-01-01T00:00:00Z"));
 
     private Datos() {
     }

@@ -7,13 +7,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import cl.duoc.gamer.usuarios.service.TokenService;
+import cl.duoc.gamer.usuarios.soporte.ClavesPrueba;
 import cl.duoc.gamer.usuarios.soporte.PruebaApi;
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.SignedJWT;
-import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
 import java.time.Instant;
 import java.util.Date;
 import org.junit.jupiter.api.Test;
@@ -21,7 +18,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -29,8 +25,6 @@ class SeguridadConfigTest extends PruebaApi {
 
     private static final String PERFIL = "/api/usuarios/perfil";
 
-    @Value("${jwt.secreto}")
-    private String secreto;
     @Autowired
     private PasswordEncoder passwordEncoder;
 
@@ -56,7 +50,7 @@ class SeguridadConfigTest extends PruebaApi {
     @Test
     void unTokenValidoPermiteEntrar() throws Exception {
         guardar("vale", "Valentina Mora");
-        pedir(token(secreto, TokenService.EMISOR, 60)).andExpect(status().isOk());
+        pedir(token(ClavesPrueba.CLAVES, TokenService.EMISOR, 60)).andExpect(status().isOk());
     }
 
     @ParameterizedTest(name = "{0}")
@@ -64,13 +58,13 @@ class SeguridadConfigTest extends PruebaApi {
     void unTokenQueNoCumpleLasReglasSeRechaza(String caso, String emisor, long segundos, boolean otraClave)
             throws Exception {
         guardar("vale", "Valentina Mora");
-        String clave = otraClave ? "otra-clave-que-no-conoce-el-servicio-123456" : secreto;
+        KeyPair clave = otraClave ? ClavesPrueba.generar() : ClavesPrueba.CLAVES;
         pedir(token(clave, emisor, segundos)).andExpect(status().isUnauthorized());
     }
 
     @Test
     void unTokenAlteradoSeRechaza() throws Exception {
-        String[] partes = token(secreto, TokenService.EMISOR, 60).split("\\.");
+        String[] partes = token(ClavesPrueba.CLAVES, TokenService.EMISOR, 60).split("\\.");
         pedir(partes[0] + "." + partes[1] + "A." + partes[2]).andExpect(status().isUnauthorized());
         pedir("no-es-un-token").andExpect(status().isUnauthorized());
     }
@@ -87,12 +81,10 @@ class SeguridadConfigTest extends PruebaApi {
         return mvc.perform(get(PERFIL).header("Authorization", "Bearer " + token));
     }
 
-    private static String token(String clave, String emisor, long segundos) throws Exception {
+    private static String token(KeyPair claves, String emisor, long segundos) {
         Instant ahora = Instant.now();
-        SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), new JWTClaimsSet.Builder().subject("vale")
+        return ClavesPrueba.firmar(claves, new JWTClaimsSet.Builder().subject("vale")
                 .issuer(emisor).issueTime(Date.from(ahora.minusSeconds(7200)))
                 .expirationTime(Date.from(ahora.plusSeconds(segundos))).claim("rol", "USUARIO").build());
-        jwt.sign(new MACSigner(clave.getBytes(StandardCharsets.UTF_8)));
-        return jwt.serialize();
     }
 }

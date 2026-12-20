@@ -6,8 +6,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import cl.duoc.gamer.eventos.soporte.ClavesPrueba;
 import cl.duoc.gamer.eventos.soporte.Datos;
 import cl.duoc.gamer.eventos.soporte.PruebaApi;
+import java.security.KeyPair;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -49,7 +51,7 @@ class SeguridadConfigTest extends PruebaApi {
     @CsvSource({"vencido,ms-usuarios,-3600,false", "otro emisor,otro-servicio,60,false", "otra firma,ms-usuarios,60,true"})
     void unTokenQueNoCumpleLasReglasSeRechaza(String caso, String emisor, long segundos, boolean otraClave)
             throws Exception {
-        String clave = otraClave ? "otra-clave-que-no-conoce-el-servicio-123456" : secreto;
+        KeyPair clave = otraClave ? ClavesPrueba.generar() : ClavesPrueba.CLAVES;
         mvc.perform(get("/api/compartidos")
                 .header("Authorization", "Bearer " + token(Datos.ADMIN, clave, emisor, segundos)))
                 .andExpect(status().isUnauthorized());

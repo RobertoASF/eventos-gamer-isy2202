@@ -19,7 +19,7 @@ class TokenServiceTest extends PruebaApi {
     private JwtDecoder decodificador;
 
     @Test
-    void elTokenIdentificaAlUsuarioYVenceEnUnaHora() {
+    void elTokenIdentificaAlUsuarioYVenceEnQuinceMinutos() {
         Usuario usuario = Datos.usuario("vale", "Valentina Mora", HASH, Datos.rol(1, "ADMIN"));
         usuario.setId(4L);
         Jwt jwt = decodificador.decode(tokenService.generar(usuario));
@@ -27,8 +27,8 @@ class TokenServiceTest extends PruebaApi {
         assertThat(jwt.getClaimAsString("iss")).isEqualTo(TokenService.EMISOR);
         assertThat(jwt.<Long>getClaim("uid")).isEqualTo(4L);
         assertThat(jwt.getClaimAsString("rol")).isEqualTo("ADMIN");
-        assertThat(Duration.between(jwt.getIssuedAt(), jwt.getExpiresAt())).isEqualTo(Duration.ofHours(1));
-        assertThat(tokenService.segundosValidez()).isEqualTo(3600);
+        assertThat(Duration.between(jwt.getIssuedAt(), jwt.getExpiresAt())).isEqualTo(Duration.ofMinutes(15));
+        assertThat(tokenService.segundosValidez()).isEqualTo(900);
     }
 
     // El contenido de un JWT se puede leer sin la clave, por eso solo lleva lo indispensable

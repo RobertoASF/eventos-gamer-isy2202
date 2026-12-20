@@ -22,21 +22,24 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
     private final IntentosLoginService intentosLogin;
+    private final TokenRenovacionService renovaciones;
 
     // Hash de una clave al azar. Se compara contra el cuando el usuario no existe,
     // asi la respuesta tarda lo mismo y no revela que nombres de usuario estan registrados
     private final String hashSinUsuario;
 
     public AuthService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
-            TokenService tokenService, IntentosLoginService intentosLogin) {
+            TokenService tokenService, IntentosLoginService intentosLogin,
+            TokenRenovacionService renovaciones) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenService = tokenService;
         this.intentosLogin = intentosLogin;
+        this.renovaciones = renovaciones;
         this.hashSinUsuario = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public LoginResponse login(LoginRequest datos) {
         String nombreUsuario = datos.nombreUsuario().trim();
         if (intentosLogin.estaBloqueado(nombreUsuario)) {
@@ -57,8 +60,22 @@ public class AuthService {
         Usuario usuario = encontrado.get();
         intentosLogin.registrarExitoso(nombreUsuario);
         log.info("Login correcto del usuario {} (id {})", usuario.getNombreUsuario(), usuario.getId());
+        return respuesta(usuario, renovaciones.emitir(usuario));
+    }
+
+    // Los datos y el rol se leen otra vez de la base, asi un cambio de rol se aplica en la siguiente renovacion
+    public LoginResponse renovar(String tokenRenovacion) {
+        TokenRenovacionService.Renovado renovado = renovaciones.renovar(tokenRenovacion);
+        return respuesta(renovado.usuario(), renovado.token());
+    }
+
+    public void salir(String tokenRenovacion) {
+        renovaciones.revocar(tokenRenovacion);
+    }
+
+    private LoginResponse respuesta(Usuario usuario, String tokenRenovacion) {
         return new LoginResponse(tokenService.generar(usuario), "Bearer", tokenService.segundosValidez(),
-                UsuarioResponse.desde(usuario));
+                tokenRenovacion, UsuarioResponse.desde(usuario));
     }
 
     // El nombre viene del usuario: se reemplazan saltos de linea y cualquier otro caracter de control

@@ -57,7 +57,7 @@ class SeguridadConfigTest extends PruebaWeb {
 
     @Test
     void elLoginCorrectoAbreLaSesion() throws Exception {
-        when(clienteUsuarios.login("vale", "clave")).thenReturn(Optional.of(new LoginRespuesta("jwt", "Bearer", 3600,
+        when(clienteUsuarios.login("vale", "clave")).thenReturn(Optional.of(new LoginRespuesta("jwt", "Bearer", 900, "renovacion",
                 new UsuarioDatos(2L, "vale", "Valentina Mora", "vale@eventosgamer.cl", "USUARIO"))));
         mvc.perform(post("/login").with(csrf()).param("username", "vale").param("password", "clave"))
                 .andExpect(redirectedUrl("/")).andExpect(authenticated().withUsername("vale").withRoles("USUARIO"));

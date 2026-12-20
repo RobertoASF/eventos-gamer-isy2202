@@ -83,6 +83,28 @@ class ClienteUsuariosTest {
         assertThat(api.ultima().metodo()).isEqualTo("GET");
     }
 
+    @Test
+    void renuevaYCierraLaSesionConElTokenDeRenovacion() {
+        api.responder("POST", "/api/auth/renovar", 200, "{\"token\":\"jwt-2\",\"expiraEnSegundos\":900,"
+                + "\"tokenRenovacion\":\"r-2\"}");
+        assertThat(cliente.renovar("r-1")).get().satisfies(r -> {
+            assertThat(r.token()).isEqualTo("jwt-2");
+            assertThat(r.tokenRenovacion()).isEqualTo("r-2");
+        });
+        assertThat(api.ultima().cuerpo()).isEqualTo("{\"tokenRenovacion\":\"r-1\"}");
+        api.responder("POST", "/api/auth/salir", 204, "");
+        cliente.salir("r-2");
+        assertThat(api.ultima().cuerpo()).isEqualTo("{\"tokenRenovacion\":\"r-2\"}");
+        assertThat(api.ultima().cabeceras()).containsEntry("x-xsrf-token", "t-123");
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {400, 401})
+    void unaRenovacionRechazadaEntregaVacio(int estado) {
+        api.responder("POST", "/api/auth/renovar", estado, "{}");
+        assertThat(cliente.renovar("r-1")).isEmpty();
+    }
+
     private void csrf(String cuerpo, String cookie) {
         api.responder("GET", "/api/auth/csrf", 200, "application/json", cuerpo.getBytes(StandardCharsets.UTF_8),
                 Map.of("Set-Cookie", cookie));

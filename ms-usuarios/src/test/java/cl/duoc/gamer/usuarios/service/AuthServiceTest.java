@@ -30,6 +30,7 @@ class AuthServiceTest {
     private UsuarioRepository usuarioRepository;
     private TokenService tokenService;
     private IntentosLoginService intentos;
+    private TokenRenovacionService renovaciones;
     private AuthService authService;
 
     @BeforeEach
@@ -38,8 +39,10 @@ class AuthServiceTest {
         tokenService = mock(TokenService.class);
         intentos = mock(IntentosLoginService.class);
         when(tokenService.generar(any())).thenReturn("token-de-prueba");
-        when(tokenService.segundosValidez()).thenReturn(3600L);
-        authService = new AuthService(usuarioRepository, passwordEncoder, tokenService, intentos);
+        when(tokenService.segundosValidez()).thenReturn(900L);
+        renovaciones = mock(TokenRenovacionService.class);
+        when(renovaciones.emitir(any())).thenReturn("renovacion-de-prueba");
+        authService = new AuthService(usuarioRepository, passwordEncoder, tokenService, intentos, renovaciones);
     }
 
     @Test
@@ -49,6 +52,7 @@ class AuthServiceTest {
         LoginResponse respuesta = authService.login(new LoginRequest("mati", CLAVE));
 
         assertThat(respuesta.token()).isEqualTo("token-de-prueba");
+        assertThat(respuesta.tokenRenovacion()).isEqualTo("renovacion-de-prueba");
         assertThat(respuesta.usuario().nombreUsuario()).isEqualTo("mati");
         verify(intentos).registrarExitoso("mati");
     }

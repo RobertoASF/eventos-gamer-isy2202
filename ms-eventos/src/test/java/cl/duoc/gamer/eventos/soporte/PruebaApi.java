@@ -6,20 +6,14 @@ import cl.duoc.gamer.eventos.model.Categoria;
 import cl.duoc.gamer.eventos.model.Evento;
 import cl.duoc.gamer.eventos.model.Videojuego;
 import cl.duoc.gamer.eventos.security.UsuarioToken;
-import com.nimbusds.jose.JOSEException;
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.SignedJWT;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
 import java.time.Instant;
 import java.util.Date;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpMethod;
@@ -42,8 +36,6 @@ public abstract class PruebaApi {
     protected MockMvc mvc;
     @PersistenceContext
     protected EntityManager em;
-    @Value("${jwt.secreto}")
-    protected String secreto;
     protected Videojuego valorant;
     protected Categoria torneo;
 
@@ -74,21 +66,15 @@ public abstract class PruebaApi {
     }
 
     protected String token(UsuarioToken usuario) {
-        return token(usuario, secreto, "ms-usuarios", 60);
+        return token(usuario, ClavesPrueba.CLAVES, "ms-usuarios", 60);
     }
 
     // Firma un token igual al que entrega ms-usuarios, o uno alterado para probar el rechazo
-    protected static String token(UsuarioToken usuario, String clave, String emisor, long segundos) {
+    protected static String token(UsuarioToken usuario, KeyPair claves, String emisor, long segundos) {
         Instant ahora = Instant.now();
-        SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), new JWTClaimsSet.Builder()
+        return ClavesPrueba.firmar(claves, new JWTClaimsSet.Builder()
                 .subject(usuario.nombreUsuario()).issuer(emisor).issueTime(Date.from(ahora.minusSeconds(7200)))
                 .expirationTime(Date.from(ahora.plusSeconds(segundos))).claim("uid", usuario.id())
                 .claim("nombre", usuario.nombre()).claim("rol", usuario.admin() ? "ADMIN" : "USUARIO").build());
-        try {
-            jwt.sign(new MACSigner(clave.getBytes(StandardCharsets.UTF_8)));
-        } catch (JOSEException ex) {
-            throw new IllegalStateException(ex);
-        }
-        return jwt.serialize();
     }
 }

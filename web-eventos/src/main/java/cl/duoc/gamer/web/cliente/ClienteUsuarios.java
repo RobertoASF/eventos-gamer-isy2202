@@ -26,13 +26,8 @@ public class ClienteUsuarios {
     // Devuelve vacio cuando la API rechaza las credenciales.
     // Si la cuenta esta bloqueada por intentos fallidos lanza CuentaBloqueadaException
     public Optional<LoginRespuesta> login(String nombreUsuario, String password) {
-        TokenCsrf csrf = pedirTokenCsrf();
         try {
-            LoginRespuesta respuesta = restClient.post()
-                    .uri("/api/auth/login")
-                    .header(csrf.cabecera(), csrf.token())
-                    .header(HttpHeaders.COOKIE, csrf.cookie())
-                    .contentType(MediaType.APPLICATION_JSON)
+            LoginRespuesta respuesta = publicar("/api/auth/login")
                     .body(new LoginSolicitud(nombreUsuario, password))
                     .retrieve()
                     .body(LoginRespuesta.class);
@@ -42,6 +37,34 @@ public class ClienteUsuarios {
         } catch (HttpClientErrorException.Unauthorized | HttpClientErrorException.BadRequest ex) {
             return Optional.empty();
         }
+    }
+
+    // Devuelve vacio cuando la sesion ya no se puede renovar: vencio, se cerro o el token ya se habia usado
+    public Optional<LoginRespuesta> renovar(String tokenRenovacion) {
+        try {
+            return Optional.ofNullable(publicar("/api/auth/renovar")
+                    .body(Map.of("tokenRenovacion", tokenRenovacion))
+                    .retrieve()
+                    .body(LoginRespuesta.class));
+        } catch (HttpClientErrorException.Unauthorized | HttpClientErrorException.BadRequest ex) {
+            return Optional.empty();
+        }
+    }
+
+    public void salir(String tokenRenovacion) {
+        publicar("/api/auth/salir")
+                .body(Map.of("tokenRenovacion", tokenRenovacion))
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    private RestClient.RequestBodySpec publicar(String ruta) {
+        TokenCsrf csrf = pedirTokenCsrf();
+        return restClient.post()
+                .uri(ruta)
+                .header(csrf.cabecera(), csrf.token())
+                .header(HttpHeaders.COOKIE, csrf.cookie())
+                .contentType(MediaType.APPLICATION_JSON);
     }
 
     // ms-usuarios valida el token CSRF por doble envio: el mismo valor en la cookie y en el encabezado

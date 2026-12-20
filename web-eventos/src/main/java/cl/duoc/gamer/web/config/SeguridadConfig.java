@@ -1,5 +1,8 @@
 package cl.duoc.gamer.web.config;
 
+import cl.duoc.gamer.web.cliente.ClienteUsuarios;
+import cl.duoc.gamer.web.seguridad.CierreSesionApi;
+import cl.duoc.gamer.web.seguridad.RenovacionTokenFilter;
 import java.util.Map;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -8,11 +11,13 @@ import org.springframework.security.authentication.LockedException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.ExceptionMappingAuthenticationFailureHandler;
 import org.springframework.security.web.header.writers.CrossOriginEmbedderPolicyHeaderWriter.CrossOriginEmbedderPolicy;
 import org.springframework.security.web.header.writers.CrossOriginOpenerPolicyHeaderWriter.CrossOriginOpenerPolicy;
 import org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter.CrossOriginResourcePolicy;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.web.util.HttpSessionMutexListener;
 
 @Configuration
 @EnableWebSecurity
@@ -28,7 +33,7 @@ public class SeguridadConfig {
     // ProveedorAutenticacionApi es el unico AuthenticationProvider del contexto, asi que Spring Security
     // lo registra solo. Si ademas se agrega aqui, un login fallido se intenta dos veces (cadena local y global)
     @Bean
-    public SecurityFilterChain filtroSeguridad(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filtroSeguridad(HttpSecurity http, ClienteUsuarios clienteUsuarios) throws Exception {
         http
                 .authorizeHttpRequests(rutas -> rutas
                         // Paginas publicas del caso: inicio y busqueda. El detalle de un evento, las fotos y videos,
@@ -41,7 +46,9 @@ public class SeguridadConfig {
                         .defaultSuccessUrl("/", false)
                         .failureHandler(manejadorLoginFallido())
                         .permitAll())
+                .addFilterBefore(new RenovacionTokenFilter(clienteUsuarios), AuthorizationFilter.class)
                 .logout(logout -> logout
+                        .addLogoutHandler(new CierreSesionApi(clienteUsuarios))
                         .logoutSuccessUrl("/login?salir")
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")
@@ -57,6 +64,12 @@ public class SeguridadConfig {
                         .crossOriginEmbedderPolicy(coep -> coep.policy(CrossOriginEmbedderPolicy.REQUIRE_CORP))
                         .crossOriginResourcePolicy(corp -> corp.policy(CrossOriginResourcePolicy.SAME_ORIGIN)));
         return http.build();
+    }
+
+    // Objeto estable por sesion que usa RenovacionTokenFilter como candado
+    @Bean
+    public HttpSessionMutexListener candadoSesion() {
+        return new HttpSessionMutexListener();
     }
 
     // Cada motivo de rechazo muestra su propio mensaje, sin revelar si el usuario existe

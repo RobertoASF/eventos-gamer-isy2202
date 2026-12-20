@@ -32,6 +32,9 @@ if [ ! -f certificados/fullchain.pem ]; then
         -keyout certificados/privkey.pem -out certificados/fullchain.pem -subj "/CN=$DOMINIO"
 fi
 
+chmod +x generar-claves-jwt.sh
+./generar-claves-jwt.sh
+
 docker compose up -d --build
 
 # Let's Encrypt valida cada nombre pidiendo un archivo en http://<nombre>/.well-known/acme-challenge/

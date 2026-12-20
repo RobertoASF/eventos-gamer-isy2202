@@ -36,8 +36,10 @@ public class ProveedorAutenticacionApi implements AuthenticationProvider {
             throw new AuthenticationServiceException("El servicio de usuarios no está disponible", ex);
         }
 
-        UsuarioSesion usuario = new UsuarioSesion(respuesta.usuario().nombreUsuario(), respuesta.usuario().nombre(),
-                respuesta.usuario().rol(), respuesta.token());
+        return autenticado(UsuarioSesion.desde(respuesta));
+    }
+
+    static UsernamePasswordAuthenticationToken autenticado(UsuarioSesion usuario) {
         List<SimpleGrantedAuthority> roles = List.of(new SimpleGrantedAuthority("ROLE_" + usuario.rol()));
         return UsernamePasswordAuthenticationToken.authenticated(usuario, null, roles);
     }
