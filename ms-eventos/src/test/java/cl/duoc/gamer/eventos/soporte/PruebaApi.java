@@ -81,6 +81,9 @@ public abstract class PruebaApi {
     }
 
     private static List<String> permisos(UsuarioToken usuario) {
+        if (usuario.admin()) {
+            return List.of("EVENTO_PUBLICAR", "CONTENIDO_MODERAR");
+        }
         return usuario.nombreUsuario().startsWith("marca") ? List.of("EVENTO_PUBLICAR", "PUBLICIDAD_GESTIONAR")
                 : List.of("EVENTO_PUBLICAR");
     }

@@ -69,6 +69,8 @@ jobs:
       context: eventos-web
       user: usuario-prueba
       maxRuleDurationInMins: 2
+      # Por defecto usa dos hilos por nucleo y cada uno puede abrir un navegador: agota la memoria
+      threadPerHost: 4
       maxScanDurationInMins: 8
 
   - type: passiveScan-wait

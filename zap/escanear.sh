@@ -46,7 +46,7 @@ ejecutar_zap() {
     local nombre="$1" plan="$2"
     shift 2
     docker rm -f "$nombre" > /dev/null 2>&1
-    docker run -d --name "$nombre" --memory 3g --network "$RED" -v "$CARPETA:/zap/wrk:rw" "$@" \
+    docker run -d --name "$nombre" --memory 3g --cpus 6 --network "$RED" -v "$CARPETA:/zap/wrk:rw" "$@" \
         "$IMAGEN" zap.sh -Xmx2g -cmd -autorun "/zap/wrk/.tmp/$plan" > /dev/null
     docker wait "$nombre" > /dev/null
     docker logs "$nombre" 2>&1 | grep -v -E "^Job .* set |^[0-9]+ \[main\]|prefs|preferences directory" | tee "$REPORTES/$nombre.log"

@@ -42,6 +42,8 @@ public class SeguridadConfig {
                                 "/api/eventos/buscar", "/api/eventos/filtros", "/api/banners").permitAll()
                         .requestMatchers("/actuator/health/**", "/error").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/eventos").hasAuthority("EVENTO_PUBLICAR")
+                        .requestMatchers(HttpMethod.GET, "/api/eventos/mios", "/api/eventos/{id}/edicion")
+                        .hasAuthority("EVENTO_PUBLICAR")
                         .requestMatchers(HttpMethod.PUT, "/api/eventos/{id}").hasAuthority("EVENTO_PUBLICAR")
                         .requestMatchers(HttpMethod.DELETE, "/api/eventos/{id}").hasAuthority("EVENTO_PUBLICAR")
                         .requestMatchers("/api/empresa/**").hasAuthority("PUBLICIDAD_GESTIONAR")

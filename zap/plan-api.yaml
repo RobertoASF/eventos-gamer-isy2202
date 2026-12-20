@@ -55,12 +55,16 @@ jobs:
     parameters:
       context: api-eventos
       maxRuleDurationInMins: 2
+      # Por defecto usa dos hilos por nucleo y cada uno puede abrir un navegador: agota la memoria
+      threadPerHost: 4
       maxScanDurationInMins: 15
 
   - type: activeScan
     parameters:
       context: api-usuarios
       maxRuleDurationInMins: 2
+      # Por defecto usa dos hilos por nucleo y cada uno puede abrir un navegador: agota la memoria
+      threadPerHost: 4
       maxScanDurationInMins: 10
 
   - type: passiveScan-wait
