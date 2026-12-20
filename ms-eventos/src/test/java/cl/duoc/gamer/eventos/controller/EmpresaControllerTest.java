@@ -42,7 +42,8 @@ class EmpresaControllerTest extends PruebaApi {
         Long marca = crear(MARCAS, Datos.MARCA, marca("HyperByte", ""));
         Long aviso = crear(PUBLICIDAD, Datos.MARCA, aviso(marca, "\"BUSQUEDA\",\"DETALLE\"", true));
         mvc.perform(get("/api/banners")).andExpect(jsonPath("$.length()").value(0));
-        mvc.perform(get("/api/banners").param("seccion", "BUSQUEDA")).andExpect(jsonPath("$[0].marca").value("HyperByte"));
+        mvc.perform(get("/api/banners").param("seccion", "BUSQUEDA")).andExpect(jsonPath("$[0].marca").value("HyperByte"))
+                .andExpect(jsonPath("$[0].imagen").value("img/banners/diseno-2.svg"));
         mvc.perform(get("/api/banners").param("seccion", "OTRA")).andExpect(status().isBadRequest());
 
         pedir(HttpMethod.PUT, PUBLICIDAD + "/" + aviso, Datos.MARCA, aviso(marca, "\"BUSQUEDA\"", false))

@@ -21,12 +21,14 @@
 
     function cerrar() {
         dialogo.dataset.estado = 'cerrando';
-        Promise.allSettled(dialogo.getAnimations().map(function (animacion) {
-            return animacion.finished;
-        })).then(function () {
+        function terminar() {
             dialogo.dataset.estado = 'cerrado';
             dialogo.close();
-        });
+        }
+        // Si el navegador cancela la animacion el dialogo igual se cierra
+        Promise.all(dialogo.getAnimations().map(function (animacion) {
+            return animacion.finished;
+        })).then(terminar, terminar);
     }
 
     document.querySelectorAll('form[data-confirmar]').forEach(function (formulario) {

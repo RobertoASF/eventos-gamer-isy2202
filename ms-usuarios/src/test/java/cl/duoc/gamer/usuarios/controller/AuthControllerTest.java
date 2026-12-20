@@ -48,7 +48,7 @@ class AuthControllerTest extends PruebaApi {
     void elTokenEntregadoSirveParaUnaRutaPrivada() throws Exception {
         guardar("ruta_vale", "Valentina Mora");
         String json = login("ruta_vale", CLAVE).andReturn().getResponse().getContentAsString();
-        String token = json.replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+        String token = json.split("\"token\":\"")[1].split("\"")[0];
         mvc.perform(get("/api/usuarios/perfil").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.nombreUsuario").value("ruta_vale"));
     }
@@ -143,6 +143,6 @@ class AuthControllerTest extends PruebaApi {
 
     private static String mensaje(ResultActions resultado) throws Exception {
         return resultado.andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
-                .replaceAll(".*\"mensaje\":\"([^\"]+)\".*", "$1");
+                .split("\"mensaje\":\"")[1].split("\"")[0];
     }
 }

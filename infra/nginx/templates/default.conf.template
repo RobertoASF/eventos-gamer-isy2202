@@ -10,6 +10,16 @@ map $http_host $puerto_publico {
     default 443;
 }
 
+# Login y registro: hasta 12 envios por minuto desde una misma IP. La cuenta ya se bloquea por intentos
+# fallidos, pero eso no detiene a quien prueba una clave en muchas cuentas o crea cuentas en serie.
+# Con la clave vacia nginx no cuenta la peticion
+map "$request_method:$uri" $cliente_acceso {
+    "~^POST:/eventos/(login|registro)" $binary_remote_addr;
+    default "";
+}
+limit_req_zone $cliente_acceso zone=acceso:10m rate=12r/m;
+limit_req_status 429;
+
 # HTTP: solo atiende el desafio de Let's Encrypt y redirige todo lo demas a HTTPS
 server {
     listen 80 default_server;
@@ -93,6 +103,7 @@ server {
     }
 
     location /eventos/ {
+        limit_req zone=acceso burst=10 nodelay;
         proxy_pass http://web-eventos:8080;
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;

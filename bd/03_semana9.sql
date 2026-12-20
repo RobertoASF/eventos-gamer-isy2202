@@ -107,8 +107,10 @@ SELECT id, 'INICIO' FROM banners WHERE marca_id IS NULL;
 UPDATE eventos SET estacionamiento = id % 2 = 0, locomocion = TRUE, comida = id % 3 <> 0, alojamiento = id % 4 = 0
 WHERE autor_id IS NULL AND modalidad = 'PRESENCIAL';
 
-UPDATE eventos SET destacado = TRUE WHERE autor_id IS NULL AND interesados >=
-    (SELECT corte FROM (SELECT interesados AS corte FROM eventos ORDER BY interesados DESC LIMIT 1 OFFSET 3) AS mayores);
+-- Se destacan los cuatro eventos de la plataforma con mas interesados que aun no ocurren
+UPDATE eventos SET destacado = FALSE WHERE autor_id IS NULL;
+UPDATE eventos SET destacado = TRUE WHERE autor_id IS NULL AND fecha_inicio > NOW()
+ORDER BY interesados DESC LIMIT 4;
 
 INSERT INTO expositores_evento (evento_id, nombre, tema, orden)
 SELECT e.id, x.nombre, x.tema, x.orden
@@ -118,3 +120,20 @@ JOIN (SELECT 0 AS grupo, 'Daniela Fuentes' AS nombre, 'Estrategia y trabajo en e
       UNION ALL SELECT 1, 'Carolina Vega', 'Desarrollo de videojuegos en Chile', 1
       UNION ALL SELECT 1, 'Felipe Araya', 'Cómo empezar en los esports', 2) x ON x.grupo = e.id % 2
 WHERE e.autor_id IS NULL AND NOT EXISTS (SELECT 1 FROM expositores_evento o WHERE o.evento_id = e.id);
+
+-- Empresa de ejemplo. Queda sin clave hasta ejecutar infra/claves-demo.sh
+INSERT IGNORE INTO gamer_usuarios.usuarios (nombre_usuario, nombre, email, password_hash, rol_id, fecha_creacion)
+VALUES ('hyperbyte', 'HyperByte', 'hyperbyte@eventosgamer.cl', 'sin-clave', 3, NOW());
+
+INSERT IGNORE INTO gamer_usuarios.empresas (usuario_id, razon_social, rut)
+SELECT id, 'HyperByte SpA', '76543210-3' FROM gamer_usuarios.usuarios WHERE nombre_usuario = 'hyperbyte' AND rol_id = 3;
+
+INSERT INTO marcas (empresa_id, nombre, descripcion)
+SELECT u.id, 'HyperByte', 'Teclados, mouse y audífonos para competir'
+FROM gamer_usuarios.usuarios u
+WHERE u.nombre_usuario = 'hyperbyte' AND u.rol_id = 3 AND NOT EXISTS (SELECT 1 FROM marcas m WHERE m.empresa_id = u.id);
+
+INSERT IGNORE INTO marcas_eventos (marca_id, evento_id)
+SELECT m.id, e.id FROM marcas m JOIN gamer_usuarios.usuarios u ON u.id = m.empresa_id
+JOIN eventos e ON e.autor_id IS NULL AND e.destacado
+WHERE u.nombre_usuario = 'hyperbyte' AND m.nombre = 'HyperByte';

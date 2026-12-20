@@ -115,14 +115,16 @@
             <legend>Expositores principales</legend>
             <div class="expositor" th:each="expositor, fila : *{expositores}">
                 <div class="campo">
-                    <label th:for="|expositores${fila.index}.nombre|">Nombre</label>
-                    <input type="text" th:field="*{expositores[__${fila.index}__].nombre}" maxlength="80">
+                    <label for="expositor-nombre" th:for="|expositor-nombre-${fila.index}|">Nombre</label>
+                    <input type="text" id="expositor-nombre" th:id="|expositor-nombre-${fila.index}|"
+                           th:field="*{expositores[__${fila.index}__].nombre}" maxlength="80">
                     <p class="campo__error" th:if="${#fields.hasErrors('expositores[__${fila.index}__].nombre')}"
                        th:errors="*{expositores[__${fila.index}__].nombre}"></p>
                 </div>
                 <div class="campo">
-                    <label th:for="|expositores${fila.index}.tema|">Tema</label>
-                    <input type="text" th:field="*{expositores[__${fila.index}__].tema}" maxlength="150">
+                    <label for="expositor-tema" th:for="|expositor-tema-${fila.index}|">Tema</label>
+                    <input type="text" id="expositor-tema" th:id="|expositor-tema-${fila.index}|"
+                           th:field="*{expositores[__${fila.index}__].tema}" maxlength="150">
                     <p class="campo__error" th:if="${#fields.hasErrors('expositores[__${fila.index}__].tema')}"
                        th:errors="*{expositores[__${fila.index}__].tema}"></p>
                 </div>

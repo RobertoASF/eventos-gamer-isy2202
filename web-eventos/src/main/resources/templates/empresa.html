@@ -104,7 +104,7 @@
                 <div class="avatares avatares--anchos">
                     <label class="avatar" th:each="n : ${#numbers.sequence(1, 4)}">
                         <input type="radio" name="diseno" th:value="${n}" th:checked="${publicidadForm.diseno == n}">
-                        <img th:src="@{/img/banners/banner-{n}.svg(n=${n})}" th:alt="|Diseño ${n}|" width="180" height="66">
+                        <img th:src="@{/img/banners/diseno-{n}.svg(n=${n})}" th:alt="|Diseño ${n}|" width="180" height="66">
                     </label>
                 </div>
                 <p class="campo__error" th:if="${#fields.hasErrors('diseno')}" th:errors="*{diseno}"></p>

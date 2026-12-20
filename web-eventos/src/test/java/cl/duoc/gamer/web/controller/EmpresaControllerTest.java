@@ -36,7 +36,7 @@ class EmpresaControllerTest extends PruebaWeb {
         when(clientePublicaciones.marcas("token-marca")).thenReturn(List.of(new Marca(3L, "HyperByte", "Periféricos",
                 List.of(new Opcion(1L, "Copa Ñuble")))));
         when(clientePublicaciones.publicidad("token-marca")).thenReturn(List.of(new Publicidad(4L, 3L, "HyperByte",
-                "Teclados", "Con descuento", "img/banners/banner-2.svg", List.of("INICIO"), true)));
+                "Teclados", "Con descuento", "img/banners/diseno-2.svg", List.of("INICIO"), true)));
     }
 
     @Test

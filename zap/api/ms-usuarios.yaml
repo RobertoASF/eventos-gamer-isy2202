@@ -29,6 +29,94 @@ paths:
       responses:
         "200": { description: Datos del usuario }
         "401": { description: Falta el token o no es válido }
+    put:
+      summary: Actualiza el perfil del dueño del token
+      security:
+        - jwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombreUsuario: { type: string, example: zap_perfil }
+                nombre: { type: string, example: Prueba }
+                avatar: { type: string, example: avatar-1 }
+                juegos: { type: array, items: { type: integer }, example: [1] }
+                notificarEventos: { type: boolean, example: true }
+                notificarComunidad: { type: boolean, example: true }
+      responses:
+        "200": { description: Perfil actualizado }
+        "400": { description: Datos no válidos }
+        "401": { description: Falta el token o no es válido }
+  /api/auth/renovar:
+    post:
+      summary: Cambia el token de renovación por un par nuevo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tokenRenovacion: { type: string, example: abc }
+      responses:
+        "200": { description: Tokens nuevos }
+        "401": { description: Token vencido o ya usado }
+        "403": { description: Falta el token CSRF }
+  /api/auth/salir:
+    post:
+      summary: Revoca la sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tokenRenovacion: { type: string, example: abc }
+      responses:
+        "204": { description: Sesión cerrada }
+        "403": { description: Falta el token CSRF }
+  /api/registro/usuarios:
+    post:
+      summary: Registra un usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombreUsuario: { type: string, example: zap_nuevo }
+                nombre: { type: string, example: Prueba ZAP }
+                email: { type: string, example: zap@example.com }
+                password: { type: string, example: ClaveDePrueba1 }
+      responses:
+        "201": { description: Creado }
+        "400": { description: Datos no válidos }
+        "409": { description: Usuario o correo en uso }
+  /api/registro/empresas:
+    post:
+      summary: Registra una empresa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombreUsuario: { type: string, example: zap_nuevo }
+                nombre: { type: string, example: Prueba ZAP }
+                email: { type: string, example: zap@example.com }
+                password: { type: string, example: ClaveDePrueba1 }
+                razonSocial: { type: string, example: ZAP SpA }
+                rut: { type: string, example: 76086428-5 }
+      responses:
+        "201": { description: Creado }
+        "400": { description: Datos no válidos }
+        "409": { description: Usuario, correo o RUT en uso }
 components:
   securitySchemes:
     jwt:

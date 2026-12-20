@@ -1,0 +1,523 @@
+{
+ "eventos-gamer-web": {
+  "gate": {
+   "status": "ERROR",
+   "conditions": [
+    {
+     "status": "ERROR",
+     "metricKey": "reliability_rating",
+     "comparator": "GT",
+     "errorThreshold": "1",
+     "actualValue": "3"
+    },
+    {
+     "status": "OK",
+     "metricKey": "security_rating",
+     "comparator": "GT",
+     "errorThreshold": "1",
+     "actualValue": "1"
+    },
+    {
+     "status": "OK",
+     "metricKey": "blocker_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "critical_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "vulnerabilities",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    }
+   ],
+   "ignoredConditions": false,
+   "caycStatus": "non-compliant"
+  },
+  "issues": [
+   {
+    "key": "7d84c5fa-11f7-40ac-a432-396ac7efec29",
+    "rule": "javascript:S9383",
+    "severity": "MAJOR",
+    "component": "eventos-gamer-web:src/main/resources/static/js/sitio.js",
+    "project": "eventos-gamer-web",
+    "line": 24,
+    "hash": "1cbd5cff607910dbc7067649f9eafd32",
+    "textRange": {
+     "startLine": 24,
+     "endLine": 29,
+     "startOffset": 8,
+     "endOffset": 11
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "roberto.asf@gmail.com",
+    "tags": [
+     "async",
+     "es2017",
+     "type-dependent",
+     "promise"
+    ],
+    "creationDate": "2026-12-20T01:39:52+0000",
+    "updateDate": "2026-12-20T01:43:22+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": true,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "LOGICAL",
+    "cleanCodeAttributeCategory": "INTENTIONAL",
+    "impacts": [
+     {
+      "softwareQuality": "RELIABILITY",
+      "severity": "MEDIUM"
+     }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+   },
+   {
+    "key": "87833a52-021f-497d-bebe-faee0087a49c",
+    "rule": "Web:InputWithoutLabelCheck",
+    "severity": "MAJOR",
+    "component": "eventos-gamer-web:src/main/resources/templates/publicar.html",
+    "project": "eventos-gamer-web",
+    "line": 119,
+    "hash": "710774d92e13508f922d251c5f435912",
+    "textRange": {
+     "startLine": 119,
+     "endLine": 119,
+     "startOffset": 20,
+     "endOffset": 106
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Add an \"id\" attribute to this input field and associate it with a label.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "roberto.asf@gmail.com",
+    "tags": [
+     "accessibility",
+     "wcag2-a"
+    ],
+    "creationDate": "2026-12-20T01:39:52+0000",
+    "updateDate": "2026-12-20T01:43:22+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "CONVENTIONAL",
+    "cleanCodeAttributeCategory": "CONSISTENT",
+    "impacts": [
+     {
+      "softwareQuality": "RELIABILITY",
+      "severity": "MEDIUM"
+     }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+   },
+   {
+    "key": "a3ff0dc7-1595-41d3-a649-d8e9efe49797",
+    "rule": "Web:InputWithoutLabelCheck",
+    "severity": "MAJOR",
+    "component": "eventos-gamer-web:src/main/resources/templates/publicar.html",
+    "project": "eventos-gamer-web",
+    "line": 125,
+    "hash": "13db5d456fd594f8f4c7e851a170cdeb",
+    "textRange": {
+     "startLine": 125,
+     "endLine": 125,
+     "startOffset": 20,
+     "endOffset": 105
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Add an \"id\" attribute to this input field and associate it with a label.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "roberto.asf@gmail.com",
+    "tags": [
+     "accessibility",
+     "wcag2-a"
+    ],
+    "creationDate": "2026-12-20T01:39:52+0000",
+    "updateDate": "2026-12-20T01:43:22+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "CONVENTIONAL",
+    "cleanCodeAttributeCategory": "CONSISTENT",
+    "impacts": [
+     {
+      "softwareQuality": "RELIABILITY",
+      "severity": "MEDIUM"
+     }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+   }
+  ],
+  "hotspots": [],
+  "medidas": [
+   {
+    "metric": "coverage",
+    "value": "92.3",
+    "bestValue": false
+   },
+   {
+    "metric": "reliability_rating",
+    "value": "3.0",
+    "bestValue": false
+   },
+   {
+    "metric": "duplicated_lines_density",
+    "value": "0.0",
+    "bestValue": true
+   },
+   {
+    "metric": "security_rating",
+    "value": "1.0",
+    "bestValue": true
+   },
+   {
+    "metric": "ncloc",
+    "value": "4287"
+   },
+   {
+    "metric": "sqale_rating",
+    "value": "1.0",
+    "bestValue": true
+   }
+  ]
+ },
+ "eventos-gamer-ms-usuarios": {
+  "gate": {
+   "status": "OK",
+   "conditions": [
+    {
+     "status": "OK",
+     "metricKey": "reliability_rating",
+     "comparator": "GT",
+     "errorThreshold": "1",
+     "actualValue": "1"
+    },
+    {
+     "status": "OK",
+     "metricKey": "security_rating",
+     "comparator": "GT",
+     "errorThreshold": "1",
+     "actualValue": "1"
+    },
+    {
+     "status": "OK",
+     "metricKey": "blocker_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "critical_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    },
+    {
+     "status": "OK",
+     "metricKey": "vulnerabilities",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    }
+   ],
+   "ignoredConditions": false,
+   "caycStatus": "non-compliant"
+  },
+  "issues": [
+   {
+    "key": "248c5109-b4cb-4680-8d06-c6aa2eb1a5e5",
+    "rule": "java:S8786",
+    "severity": "MAJOR",
+    "component": "eventos-gamer-ms-usuarios:src/test/java/cl/duoc/gamer/usuarios/controller/AuthControllerTest.java",
+    "project": "eventos-gamer-ms-usuarios",
+    "line": 51,
+    "hash": "90569ead0b8e990e138e7f8c83dce8b2",
+    "textRange": {
+     "startLine": 51,
+     "endLine": 51,
+     "startOffset": 28,
+     "endOffset": 38
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+    "effort": "20min",
+    "debt": "20min",
+    "author": "roberto.asf@gmail.com",
+    "tags": [
+     "regex",
+     "performance"
+    ],
+    "creationDate": "2026-12-14T06:19:15+0000",
+    "updateDate": "2026-12-20T01:43:27+0000",
+    "type": "CODE_SMELL",
+    "scope": "TEST",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "EFFICIENT",
+    "cleanCodeAttributeCategory": "INTENTIONAL",
+    "impacts": [
+     {
+      "softwareQuality": "RELIABILITY",
+      "severity": "MEDIUM"
+     }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+   },
+   {
+    "key": "648cd2d3-3e96-4f7c-b56c-59f9611ed523",
+    "rule": "java:S8786",
+    "severity": "MAJOR",
+    "component": "eventos-gamer-ms-usuarios:src/test/java/cl/duoc/gamer/usuarios/controller/AuthControllerTest.java",
+    "project": "eventos-gamer-ms-usuarios",
+    "line": 146,
+    "hash": "c3ddbfa43c4c392c1e49efb3d7abfa71",
+    "textRange": {
+     "startLine": 146,
+     "endLine": 146,
+     "startOffset": 17,
+     "endOffset": 27
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+    "effort": "20min",
+    "debt": "20min",
+    "author": "roberto.asf@gmail.com",
+    "tags": [
+     "regex",
+     "performance"
+    ],
+    "creationDate": "2026-12-14T06:19:15+0000",
+    "updateDate": "2026-12-20T01:43:27+0000",
+    "type": "CODE_SMELL",
+    "scope": "TEST",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "EFFICIENT",
+    "cleanCodeAttributeCategory": "INTENTIONAL",
+    "impacts": [
+     {
+      "softwareQuality": "RELIABILITY",
+      "severity": "MEDIUM"
+     }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+   }
+  ],
+  "hotspots": [],
+  "medidas": [
+   {
+    "metric": "coverage",
+    "value": "99.0",
+    "bestValue": false
+   },
+   {
+    "metric": "reliability_rating",
+    "value": "1.0",
+    "bestValue": true
+   },
+   {
+    "metric": "duplicated_lines_density",
+    "value": "0.0",
+    "bestValue": true
+   },
+   {
+    "metric": "security_rating",
+    "value": "1.0",
+    "bestValue": true
+   },
+   {
+    "metric": "ncloc",
+    "value": "1284"
+   },
+   {
+    "metric": "sqale_rating",
+    "value": "1.0",
+    "bestValue": true
+   }
+  ]
+ },
+ "eventos-gamer-ms-eventos": {
+  "gate": {
+   "status": "ERROR",
+   "conditions": [
+    {
+     "status": "ERROR",
+     "metricKey": "reliability_rating",
+     "comparator": "GT",
+     "errorThreshold": "1",
+     "actualValue": "4"
+    },
+    {
+     "status": "OK",
+     "metricKey": "security_rating",
+     "comparator": "GT",
+     "errorThreshold": "1",
+     "actualValue": "1"
+    },
+    {
+     "status": "OK",
+     "metricKey": "blocker_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    },
+    {
+     "status": "ERROR",
+     "metricKey": "critical_violations",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "1"
+    },
+    {
+     "status": "OK",
+     "metricKey": "vulnerabilities",
+     "comparator": "GT",
+     "errorThreshold": "0",
+     "actualValue": "0"
+    }
+   ],
+   "ignoredConditions": false,
+   "caycStatus": "non-compliant"
+  },
+  "issues": [
+   {
+    "key": "c70c98dd-ffd5-4923-9293-7d04112121a6",
+    "rule": "java:S5845",
+    "severity": "CRITICAL",
+    "component": "eventos-gamer-ms-eventos:src/test/java/cl/duoc/gamer/eventos/service/ArchivoValidadoTest.java",
+    "project": "eventos-gamer-ms-eventos",
+    "line": 23,
+    "hash": "e82d48753d846dcae3563663233a2f61",
+    "textRange": {
+     "startLine": 23,
+     "endLine": 23,
+     "startOffset": 30,
+     "endOffset": 41
+    },
+    "flows": [
+     {
+      "locations": [
+       {
+        "component": "eventos-gamer-ms-eventos:src/test/java/cl/duoc/gamer/eventos/service/ArchivoValidadoTest.java",
+        "textRange": {
+         "startLine": 20,
+         "endLine": 20,
+         "startOffset": 19,
+         "endOffset": 23
+        },
+        "msg": "Actual",
+        "msgFormattings": []
+       }
+      ]
+     }
+    ],
+    "status": "OPEN",
+    "message": "Change the assertion arguments to not compare dissimilar types.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "roberto.asf@gmail.com",
+    "tags": [
+     "tests"
+    ],
+    "creationDate": "2026-12-14T06:19:15+0000",
+    "updateDate": "2026-12-20T01:43:31+0000",
+    "type": "BUG",
+    "scope": "TEST",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "LOGICAL",
+    "cleanCodeAttributeCategory": "INTENTIONAL",
+    "impacts": [
+     {
+      "softwareQuality": "RELIABILITY",
+      "severity": "HIGH"
+     }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+   }
+  ],
+  "hotspots": [],
+  "medidas": [
+   {
+    "metric": "coverage",
+    "value": "98.7",
+    "bestValue": false
+   },
+   {
+    "metric": "reliability_rating",
+    "value": "4.0",
+    "bestValue": false
+   },
+   {
+    "metric": "duplicated_lines_density",
+    "value": "1.7",
+    "bestValue": false
+   },
+   {
+    "metric": "security_rating",
+    "value": "1.0",
+    "bestValue": true
+   },
+   {
+    "metric": "ncloc",
+    "value": "2587"
+   },
+   {
+    "metric": "sqale_rating",
+    "value": "1.0",
+    "bestValue": true
+   }
+  ]
+ }
+}

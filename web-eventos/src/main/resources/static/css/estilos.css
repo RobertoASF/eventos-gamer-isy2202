@@ -477,10 +477,6 @@ h1, h2, h3 {
     border-color: var(--primario);
 }
 
-.campo input[type="date"] {
-    color-scheme: dark;
-}
-
 .campo__error {
     margin: 0;
     color: var(--error);
@@ -785,6 +781,17 @@ h1, h2, h3 {
 
 .campo input[type="file"] {
     padding: .5rem;
+}
+
+.campo input::file-selector-button {
+    margin-right: .8rem;
+    padding: .45rem .9rem;
+    border: 1px solid var(--borde-fuerte);
+    border-radius: var(--radio-boton);
+    background: var(--superficie-3);
+    color: var(--texto);
+    font: inherit;
+    cursor: pointer;
 }
 
 .campo__ayuda {

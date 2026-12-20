@@ -35,7 +35,13 @@ fi
 chmod +x generar-claves-jwt.sh
 ./generar-claves-jwt.sh
 
-docker compose up -d --build
+# --no-cache vuelve a aplicar los parches del sistema base en cada despliegue
+docker compose build --pull --no-cache
+docker compose up -d --wait mysql
+chmod +x actualizar-bd.sh claves-demo.sh
+./actualizar-bd.sh
+./claves-demo.sh
+docker compose up -d
 
 # Let's Encrypt valida cada nombre pidiendo un archivo en http://<nombre>/.well-known/acme-challenge/
 # Los certificados para IP solo se entregan con el perfil shortlived (validez de 6 dias)

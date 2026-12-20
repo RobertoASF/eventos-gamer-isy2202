@@ -46,7 +46,9 @@ paths:
         "200": { description: Videojuegos, categorías, países, ciudades y modalidades }
   /api/banners:
     get:
-      summary: Avisos comerciales activos
+      summary: Avisos comerciales activos de una sección
+      parameters:
+        - { name: seccion, in: query, schema: { type: string, enum: [INICIO, BUSQUEDA, DETALLE], example: INICIO } }
       responses:
         "200": { description: Lista de banners }
   /api/eventos/{id}:
@@ -63,6 +65,246 @@ paths:
         "200": { description: Detalle del evento }
         "401": { description: Falta el token o no es válido }
         "404": { description: El evento no existe }
+    put:
+      summary: Actualiza un evento (autor o administrador)
+      security:
+        - jwt: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, example: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: { type: string, example: Copa ZAP }
+                resumen: { type: string, example: Torneo }
+                descripcion: { type: string, example: Dos días de torneo }
+                videojuegoId: { type: integer, example: 1 }
+                categoriaId: { type: integer, example: 1 }
+                modalidad: { type: string, enum: [PRESENCIAL, ONLINE], example: PRESENCIAL }
+                pais: { type: string, example: Chile }
+                ciudad: { type: string, example: Santiago }
+                lugar: { type: string, example: Av. Matta 100 }
+                enlaceAcceso: { type: string, example: "https://example.com" }
+                fechaInicio: { type: string, format: date-time, example: "2027-05-01T18:00:00" }
+                organizador: { type: string, example: Club }
+                requisitos: { type: string, example: Mouse }
+                inscripcion: { type: string, example: En la entrada }
+                valorEntrada: { type: integer, example: 0 }
+                cupos: { type: integer, example: 10 }
+                estacionamiento: { type: boolean, example: true }
+                locomocion: { type: boolean, example: true }
+                comida: { type: boolean, example: true }
+                alojamiento: { type: boolean, example: false }
+                expositores: 
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      nombre: { type: string, example: Ana }
+                      tema: { type: string, example: Final }
+      responses:
+        "204": { description: Actualizado }
+        "400": { description: Datos no válidos }
+        "403": { description: Sin permiso }
+    delete:
+      summary: Elimina un evento (autor o administrador)
+      security:
+        - jwt: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, example: 1 } }
+      responses:
+        "204": { description: Eliminado }
+        "403": { description: Sin permiso }
+  /api/eventos/destacados:
+    get:
+      summary: Próximos eventos destacados
+      responses:
+        "200": { description: Lista de eventos }
+  /api/eventos/mios:
+    get:
+      summary: Eventos publicados por el usuario
+      security:
+        - jwt: []
+      responses:
+        "200": { description: Lista de eventos }
+        "401": { description: Falta el token o no es válido }
+  /api/eventos:
+    post:
+      summary: Publica un evento
+      security:
+        - jwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: { type: string, example: Copa ZAP }
+                resumen: { type: string, example: Torneo }
+                descripcion: { type: string, example: Dos días de torneo }
+                videojuegoId: { type: integer, example: 1 }
+                categoriaId: { type: integer, example: 1 }
+                modalidad: { type: string, enum: [PRESENCIAL, ONLINE], example: PRESENCIAL }
+                pais: { type: string, example: Chile }
+                ciudad: { type: string, example: Santiago }
+                lugar: { type: string, example: Av. Matta 100 }
+                enlaceAcceso: { type: string, example: "https://example.com" }
+                fechaInicio: { type: string, format: date-time, example: "2027-05-01T18:00:00" }
+                organizador: { type: string, example: Club }
+                requisitos: { type: string, example: Mouse }
+                inscripcion: { type: string, example: En la entrada }
+                valorEntrada: { type: integer, example: 0 }
+                cupos: { type: integer, example: 10 }
+                estacionamiento: { type: boolean, example: true }
+                locomocion: { type: boolean, example: true }
+                comida: { type: boolean, example: true }
+                alojamiento: { type: boolean, example: false }
+                expositores: 
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      nombre: { type: string, example: Ana }
+                      tema: { type: string, example: Final }
+      responses:
+        "201": { description: Creado }
+        "400": { description: Datos no válidos }
+        "401": { description: Falta el token o no es válido }
+        "403": { description: Sin permiso }
+  /api/eventos/{id}/edicion:
+    get:
+      summary: Datos para editar un evento propio
+      security:
+        - jwt: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, example: 1 } }
+      responses:
+        "200": { description: Datos del evento }
+        "403": { description: Sin permiso }
+  /api/empresa/marcas:
+    get:
+      summary: Lista lo de la empresa dueña del token
+      security:
+        - jwt: []
+      responses:
+        "200": { description: Lista }
+        "401": { description: Falta el token o no es válido }
+        "403": { description: Sin permiso }
+    post:
+      summary: Crea un registro
+      security:
+        - jwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: { type: string, example: Marca ZAP }
+                descripcion: { type: string, example: Periféricos }
+                eventos: { type: array, items: { type: integer }, example: [1] }
+      responses:
+        "201": { description: Creado }
+        "400": { description: Datos no válidos }
+        "403": { description: Sin permiso }
+  /api/empresa/marcas/{id}:
+    put:
+      summary: Actualiza un registro propio
+      security:
+        - jwt: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, example: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: { type: string, example: Marca ZAP }
+                descripcion: { type: string, example: Periféricos }
+                eventos: { type: array, items: { type: integer }, example: [1] }
+      responses:
+        "200": { description: Actualizado }
+        "400": { description: Datos no válidos }
+        "404": { description: No existe o es de otra empresa }
+    delete:
+      summary: Elimina un registro propio
+      security:
+        - jwt: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, example: 1 } }
+      responses:
+        "204": { description: Eliminado }
+        "404": { description: No existe o es de otra empresa }
+  /api/empresa/publicidad:
+    get:
+      summary: Lista lo de la empresa dueña del token
+      security:
+        - jwt: []
+      responses:
+        "200": { description: Lista }
+        "401": { description: Falta el token o no es válido }
+        "403": { description: Sin permiso }
+    post:
+      summary: Crea un registro
+      security:
+        - jwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                marcaId: { type: integer, example: 1 }
+                titulo: { type: string, example: Oferta }
+                mensaje: { type: string, example: Solo hoy }
+                diseno: { type: integer, example: 1 }
+                secciones: { type: array, items: { type: string }, example: [INICIO] }
+                activo: { type: boolean, example: true }
+      responses:
+        "201": { description: Creado }
+        "400": { description: Datos no válidos }
+        "403": { description: Sin permiso }
+  /api/empresa/publicidad/{id}:
+    put:
+      summary: Actualiza un registro propio
+      security:
+        - jwt: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, example: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                marcaId: { type: integer, example: 1 }
+                titulo: { type: string, example: Oferta }
+                mensaje: { type: string, example: Solo hoy }
+                diseno: { type: integer, example: 1 }
+                secciones: { type: array, items: { type: string }, example: [INICIO] }
+                activo: { type: boolean, example: true }
+      responses:
+        "200": { description: Actualizado }
+        "400": { description: Datos no válidos }
+        "404": { description: No existe o es de otra empresa }
+    delete:
+      summary: Elimina un registro propio
+      security:
+        - jwt: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, example: 1 } }
+      responses:
+        "204": { description: Eliminado }
+        "404": { description: No existe o es de otra empresa }
 components:
   securitySchemes:
     jwt:

@@ -19,8 +19,8 @@ class ArchivoValidadoTest {
     void cualquierDiferenciaLosDistingue() {
         assertThat(foto).isNotEqualTo(new ArchivoValidado(TipoMultimedia.VIDEO, "image/png", new byte[] {1, 2}))
                 .isNotEqualTo(new ArchivoValidado(TipoMultimedia.FOTO, "image/jpeg", new byte[] {1, 2}))
-                .isNotEqualTo(new ArchivoValidado(TipoMultimedia.FOTO, "image/png", new byte[] {9}))
-                .isNotEqualTo("otro tipo");
+                .isNotEqualTo(new ArchivoValidado(TipoMultimedia.FOTO, "image/png", new byte[] {9}));
+        assertThat(foto.equals((Object) "otro tipo")).isFalse();
     }
 
     @Test

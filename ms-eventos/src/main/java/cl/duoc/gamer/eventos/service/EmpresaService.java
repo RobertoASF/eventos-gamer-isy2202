@@ -121,7 +121,7 @@ public class EmpresaService {
         banner.setMarca(marca.getNombre());
         banner.setTitulo(TextoSeguro.linea(datos.titulo()));
         banner.setMensaje(TextoSeguro.linea(datos.mensaje()));
-        banner.setImagen("img/banners/banner-" + datos.diseno() + ".svg");
+        banner.setImagen("img/banners/diseno-" + datos.diseno() + ".svg");
         banner.setSecciones(new HashSet<>(datos.secciones()));
         banner.setActivo(datos.activo());
     }

@@ -20,7 +20,9 @@
     font-display: swap;
 }
 
+/* El tema oscuro tambien se aplica a los controles del navegador: casillas, listas y calendario */
 :root {
+    color-scheme: dark;
     --fondo: #08090c;
     --superficie: #101218;
     --superficie-2: #171a23;
